@@ -1,0 +1,41 @@
+# Registro de projetos do time de agentes do OpenBot.
+#
+# Fonte de verdade de quais repositórios o time atende e de quem decide em cada um.
+# Mudanças só por PR, mescladas pelo dono do time (specs registro-projetos e pessoas-permissoes).
+# Validar antes de abrir o PR:  python3 scripts/validar-registro.py
+#
+# Formato: subconjunto simples de YAML, descrito no início de scripts/validar-registro.py.
+
+versao: 1
+
+# Conta do GitHub do dono do time. É responsável em todos os projetos e o único que faz
+# merge em projetos que publicam em produção.
+dono_do_time: marciocobo
+
+# Máximo de tarefas em estado:em-andamento ao mesmo tempo, somando todos os projetos (D3).
+# Inteiro de 1 a 6. Subir só depois de medir no piloto (tarefa 7.5).
+limite_paralelo: 2
+
+# Nenhum projeto cadastrado ainda. O piloto entra na tarefa 5.2.
+projetos: []
+
+# Exemplo comentado de um projeto (fictício). Para cadastrar, copie o bloco para dentro de
+# `projetos:` (trocando `[]` por uma lista) e ajuste os campos.
+#
+# projetos:
+#   - id: app-entregas                     # letras minúsculas, números e hífens; único
+#     repositorio: exemplo/app-entregas    # dono/nome no GitHub, sem URL; único
+#     plataformas: [android, ios, backend] # android, ios, web, backend
+#     stack:                               # por grupo; omitido em mobile/web = padrão de D7
+#       mobile: kmp-compose                # padrão: kmp-compose
+#       backend: ktor                      # obrigatório com backend: ktor ou node
+#     adr: null                            # caminho ou link do ADR; obrigatório se a stack sair do padrão
+#     banco: postgresql                    # obrigatório com backend; só postgresql
+#     verificacao:                         # um comando por plataforma do projeto
+#       android: ./gradlew :androidApp:testDebugUnitTest
+#       ios: xcodebuild test -scheme iosApp -destination "platform=iOS Simulator,name=iPhone 16"
+#       backend: ./gradlew :server:test
+#     publica_em_producao: false           # true se o merge na main publica (agentes não testam na main)
+#     situacao: em-adaptacao               # em-adaptacao ou ativo (D13)
+#     responsaveis: [ana-exemplo]          # aprovam plano, confirmam prioridade alta, fazem merge
+#     solicitantes: [carla-exemplo]        # abrem spec, bug e fix; uma conta não pode ter os dois papéis

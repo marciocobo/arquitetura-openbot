@@ -1,0 +1,188 @@
+{
+  "format": "openbot.workflow",
+  "version": 1,
+  "graphFormat": 2,
+  "minAppVersion": "0.79.0",
+  "title": "T. Teste de gatilhos (descartável)",
+  "graph": {
+    "nodes": [
+      {
+        "id": "t_aberta",
+        "kind": "trigger",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "fields": {
+          "stepName": "Issue aberta",
+          "trigger": "github",
+          "repository": "marciocobo/openbot-teste-gatilhos",
+          "repositories": "marciocobo/openbot-teste-gatilhos",
+          "event": "issue.opened",
+          "filters": "notBot"
+        }
+      },
+      {
+        "id": "c_aberta",
+        "kind": "output",
+        "at": {
+          "x": 420,
+          "y": 0
+        },
+        "fields": {
+          "stepName": "Comentar issue aberta",
+          "target": "github",
+          "repository": "trigger",
+          "item": "event",
+          "action": "comment",
+          "message": "[teste 1.1] issue.opened recebido pelo OpenBot."
+        }
+      },
+      {
+        "id": "t_rotulo",
+        "kind": "trigger",
+        "at": {
+          "x": 0,
+          "y": 240
+        },
+        "fields": {
+          "stepName": "Rótulo teste-gatilho",
+          "trigger": "github",
+          "repository": "marciocobo/openbot-teste-gatilhos",
+          "repositories": "marciocobo/openbot-teste-gatilhos",
+          "event": "issue.labeled",
+          "labels": "teste-gatilho"
+        }
+      },
+      {
+        "id": "c_rotulo",
+        "kind": "output",
+        "at": {
+          "x": 420,
+          "y": 240
+        },
+        "fields": {
+          "stepName": "Comentar rótulo",
+          "target": "github",
+          "repository": "trigger",
+          "item": "event",
+          "action": "comment",
+          "message": "[teste 1.1] issue.labeled (teste-gatilho) recebido pelo OpenBot."
+        }
+      },
+      {
+        "id": "t_coment",
+        "kind": "trigger",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "fields": {
+          "stepName": "Comentário de pessoa",
+          "trigger": "github",
+          "repository": "marciocobo/openbot-teste-gatilhos",
+          "repositories": "marciocobo/openbot-teste-gatilhos",
+          "event": "comment",
+          "filters": "notBot"
+        }
+      },
+      {
+        "id": "a_coment",
+        "kind": "approval",
+        "at": {
+          "x": 420,
+          "y": 480
+        },
+        "fields": {
+          "stepName": "Segurar a execução",
+          "question": "Teste 1.2: liberar esta execução de comentário?"
+        }
+      },
+      {
+        "id": "c_coment",
+        "kind": "output",
+        "at": {
+          "x": 840,
+          "y": 480
+        },
+        "fields": {
+          "stepName": "Comentar liberação",
+          "target": "github",
+          "repository": "trigger",
+          "item": "event",
+          "action": "comment",
+          "message": "[teste 1.2] execução de comentário liberada."
+        }
+      },
+      {
+        "id": "t_merge",
+        "kind": "trigger",
+        "at": {
+          "x": 0,
+          "y": 720
+        },
+        "fields": {
+          "stepName": "PR mesclado na main",
+          "trigger": "github",
+          "repository": "marciocobo/openbot-teste-gatilhos",
+          "repositories": "marciocobo/openbot-teste-gatilhos",
+          "event": "pr.merged",
+          "filters": "branch",
+          "branch": "main"
+        }
+      },
+      {
+        "id": "c_merge",
+        "kind": "output",
+        "at": {
+          "x": 420,
+          "y": 720
+        },
+        "fields": {
+          "stepName": "Comentar no PR",
+          "target": "github",
+          "repository": "trigger",
+          "item": "event",
+          "action": "comment",
+          "message": "[teste 1.1] pr.merged recebido pelo OpenBot."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-t_aberta-c_aberta",
+        "from": "t_aberta",
+        "to": "c_aberta",
+        "type": "text"
+      },
+      {
+        "id": "e-t_rotulo-c_rotulo",
+        "from": "t_rotulo",
+        "to": "c_rotulo",
+        "type": "text"
+      },
+      {
+        "id": "e-t_coment-a_coment",
+        "from": "t_coment",
+        "to": "a_coment",
+        "type": "text"
+      },
+      {
+        "id": "e-a_coment-c_coment",
+        "from": "a_coment",
+        "to": "c_coment",
+        "type": "text"
+      },
+      {
+        "id": "e-t_merge-c_merge",
+        "from": "t_merge",
+        "to": "c_merge",
+        "type": "text"
+      }
+    ],
+    "strokes": []
+  },
+  "references": {},
+  "links": [],
+  "assets": {}
+}

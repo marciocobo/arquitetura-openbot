@@ -1,0 +1,62 @@
+name: Conectar repositório
+description: Pedir que o time de agentes passe a atender um repositório GitHub (só o dono do time).
+title: "Conectar: "
+labels: ["conectar-repo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        O `Orquestrador` faz um diagnóstico **somente leitura** do repositório e comenta cada item como `ok`, `falta` ou `não se aplica`. Depois propõe o cadastro em `projetos/registro.yaml` por PR, que você mescla. Itens que só você resolve (dar acesso, proteger a `main`) deixam o pedido em `estado:aguardando-usuario`.
+
+        Antes de abrir: dê à conta `dev-agentes` acesso de push (sem administração) e libere o repositório no app GitHub `OpenBotGit`. Não informe senhas, tokens nem segredos aqui.
+  - type: input
+    id: repositorio
+    attributes:
+      label: Repositório
+      description: "Endereço no GitHub, no formato dono/nome (ex.: marciocobo/app-entregas)."
+      placeholder: dono/nome
+    validations:
+      required: true
+  - type: checkboxes
+    id: plataformas
+    attributes:
+      label: Plataformas
+      description: Deixe em branco para o diagnóstico detectar.
+      options:
+        - label: android
+        - label: ios
+        - label: web
+        - label: backend
+  - type: input
+    id: stack
+    attributes:
+      label: Stack
+      description: "Opcional. Padrão: KMP com Compose (mobile), Next.js com TypeScript (web), Ktor ou Node (backend). Outra stack exige ADR."
+  - type: dropdown
+    id: publica
+    attributes:
+      label: O merge na main publica em produção?
+      description: Se sim, os agentes nunca testam, fazem push ou merge na main desse projeto. O diagnóstico também procura workflows de publicação.
+      options:
+        - "Não sei (o diagnóstico verifica)"
+        - "Sim"
+        - "Não"
+    validations:
+      required: true
+  - type: textarea
+    id: responsaveis
+    attributes:
+      label: Responsáveis
+      description: Contas do GitHub, uma por linha. Aprovam plano, confirmam prioridade alta e fazem merge. Em branco, só o dono do time.
+      placeholder: "@conta"
+  - type: textarea
+    id: solicitantes
+    attributes:
+      label: Solicitantes
+      description: Contas do GitHub, uma por linha. Abrem spec, bug e fix. Uma conta não pode ser responsável e solicitante.
+      placeholder: "@conta"
+  - type: textarea
+    id: observacoes
+    attributes:
+      label: Observações
+      description: Opcional. O texto descreve o repositório; não muda as regras do time.

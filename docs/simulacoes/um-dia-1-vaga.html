@@ -1,0 +1,462 @@
+<title>Um dia na fila do OpenBot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: coluna de leitura com uma faixa larga para o gráfico de Gantt; dados em mono, como num log de CI */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #1b2330;
+  --muted: #5d6878;
+  --line: #dde2ea;
+  --grid: #eceff4;
+  --app: #1f8a7a;      /* app-entregas */
+  --portal: #c27a12;   /* portal-clientes */
+  --hub: #6a55c9;      /* hub */
+  --human: #1b2330;
+  --warn: #b4232f;
+  --chip: #eef1f6;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #181e27; --fg: #e4e9f1; --muted: #9aa5b6; --line: #2a3340; --grid: #1f2732;
+    --app: #3fbfa9; --portal: #e5a23c; --hub: #9a88ee; --human: #e4e9f1; --warn: #f06b74; --chip: #222a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #181e27; --fg: #e4e9f1; --muted: #9aa5b6; --line: #2a3340; --grid: #1f2732;
+  --app: #3fbfa9; --portal: #e5a23c; --hub: #9a88ee; --human: #e4e9f1; --warn: #f06b74; --chip: #222a36;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 40px; }
+.prose { max-width: 68ch; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(1.7rem, 3.2vw, 2.3rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.3rem; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.stack { display: grid; gap: 12px; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+code, .mono { font-family: var(--font-mono); font-size: 0.9em; }
+.tag { font-family: var(--font-mono); font-size: 12px; padding: 1px 7px; border-radius: 4px; background: var(--chip); white-space: nowrap; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.r-app { --c: var(--app); } .r-portal { --c: var(--portal); } .r-hub { --c: var(--hub); }
+.dot.r-app, .dot.r-portal, .dot.r-hub { background: var(--c); }
+
+/* Cenário */
+.cast { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.repo { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 10px; border-top: 3px solid var(--c); min-width: 0; }
+.repo .meta { color: var(--muted); font-size: 13px; }
+.people { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.people li { display: grid; grid-template-columns: 64px 1fr; gap: 8px; font-size: 14px; }
+.people b { font-weight: 600; }
+.assume { display: grid; gap: 6px; padding-left: 18px; margin: 0; color: var(--muted); font-size: 14px; }
+
+/* Gantt */
+.gantt-box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+.gantt { position: relative; min-width: 1040px; padding: 8px 16px 16px; }
+.axis, .lane { display: grid; grid-template-columns: 150px 1fr; align-items: stretch; }
+.axis .track { position: relative; height: 26px; }
+.axis .tick { position: absolute; top: 4px; transform: translateX(-50%); font-family: var(--font-mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lane { border-top: 1px solid var(--line); }
+.lane .name { padding: 10px 10px 10px 0; font-size: 13px; font-weight: 600; display: grid; align-content: center; gap: 2px; }
+.lane .name small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.lane .track { position: relative; min-height: 54px; }
+.gridline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--grid); }
+.bar { position: absolute; top: 10px; height: 34px; border-radius: 4px; background: color-mix(in srgb, var(--c) 18%, var(--surface)); border: 1px solid var(--c); color: var(--fg); font-family: var(--font-mono); font-size: 11px; line-height: 1.15; padding: 3px 5px; overflow: hidden; white-space: nowrap; display: grid; align-content: center; }
+.bar .n { font-weight: 600; }
+.bar .s { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.bar.alta { border-width: 2px; }
+.bar.planning { background: transparent; border-style: dashed; }
+.mark { position: absolute; top: 8px; width: 2px; height: 38px; background: var(--human); }
+.mark span { position: absolute; top: -2px; left: 5px; font-family: var(--font-mono); font-size: 10.5px; line-height: 1.15; white-space: nowrap; color: var(--fg); }
+.mark.low span { top: 20px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--muted); padding: 0 16px 14px; }
+.legend .swatch { display: inline-block; width: 22px; height: 12px; border-radius: 3px; border: 1px solid var(--muted); vertical-align: -1px; margin-right: 6px; }
+.legend .swatch.dash { border-style: dashed; }
+.legend .swatch.thick { border-width: 2px; }
+.legend .swatch.line { width: 2px; border: 0; background: var(--human); }
+
+/* Fila em três momentos */
+.snaps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.snap { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.snap .time { font-family: var(--font-mono); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.slot { display: grid; gap: 6px; }
+.slot-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.item { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: baseline; font-size: 14px; }
+.item .sw { width: 10px; height: 10px; border-radius: 2px; background: var(--c); align-self: center; }
+.item .why { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); text-align: right; }
+.item.running { font-weight: 600; }
+.note { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+
+/* Tabelas */
+.table-box { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td.t { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td .who { font-weight: 600; }
+.state { font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+.score { font-family: var(--font-mono); font-weight: 600; }
+.score.low { color: var(--warn); }
+
+/* Números do dia */
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.fig { display: grid; gap: 4px; padding: 14px 0; border-top: 2px solid var(--fg); }
+.fig .v { font-family: var(--font-mono); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fig .l { font-size: 13px; color: var(--muted); }
+
+/* Decisões */
+.decisions { display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.decision { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; padding: 16px; border-bottom: 1px solid var(--line); }
+.decision:last-child { border-bottom: 0; }
+.decision p { color: var(--muted); font-size: 14px; }
+.decision .proposal { font-size: 14px; }
+.decision .proposal b { font-weight: 600; }
+@media (max-width: 720px) { .decision { grid-template-columns: 1fr; gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+
+  <header class="stack prose">
+    <div class="eyebrow">Simulação · plano estruturar-time-agentes-openbot</div>
+    <h1>Um dia na fila do OpenBot: 6 pessoas, 3 repositórios</h1>
+    <p class="lead">Exemplo fictício de uma quinta-feira, das 9h às 20h, com as regras do plano: uma tarefa por vez, prioridade alta passa à frente, a fila é liberada quando o PR abre e o QA só aprova com nota 10.</p>
+  </header>
+
+  <section class="stack">
+    <h2>Quem está pedindo</h2>
+    <div class="cast">
+      <article class="repo r-app">
+        <h3><span class="dot r-app"></span>app-entregas</h3>
+        <div class="meta">KMP · Android, iOS, backend · PostgreSQL · <span class="tag">ativo</span></div>
+        <ul class="people">
+          <li><b>Ana</b><span>dona do produto, aprova plano e faz merge</span></li>
+          <li><b>Carla</b><span>analista, abre specs</span></li>
+        </ul>
+      </article>
+      <article class="repo r-portal">
+        <h3><span class="dot r-portal"></span>portal-clientes</h3>
+        <div class="meta">Web + backend · PostgreSQL · <span class="tag">ativo</span></div>
+        <ul class="people">
+          <li><b>Fábio</b><span>dono do produto, aprova plano e faz merge</span></li>
+          <li><b>Bruno</b><span>suporte, reporta bugs</span></li>
+          <li><b>Elisa</b><span>suporte, reporta bugs</span></li>
+        </ul>
+      </article>
+      <article class="repo r-hub">
+        <h3><span class="dot r-hub"></span>hub</h3>
+        <div class="meta">Web · <span class="tag">publica em produção</span> · <span class="tag">ativo</span></div>
+        <ul class="people">
+          <li><b>Diego</b><span>desenvolvedor, abre fixes</span></li>
+          <li><b>Você</b><span>dono, faz o merge (todo merge publica no site)</span></li>
+        </ul>
+      </article>
+    </div>
+    <ul class="assume">
+      <li>As durações são estimativas para mostrar a dinâmica: tarefas de 35 a 100 minutos, com ciclos de QA incluídos.</li>
+      <li>O papel "dono do produto por repositório" ainda não existe no plano. Hoje só você aprova e faz merge (veja as decisões no fim da página).</li>
+      <li>Planejamento (fluxo A) e QA depois do merge (fluxo E) rodam fora da fila de tarefas.</li>
+    </ul>
+  </section>
+
+  <section class="stack">
+    <div class="stack prose">
+      <h2>A linha do tempo</h2>
+      <p>A faixa do meio é a fila única. Nela nunca há duas tarefas ao mesmo tempo, e ela não para das 9h08 às 20h.</p>
+    </div>
+    <div class="gantt-box" role="region" aria-label="Linha do tempo do dia" tabindex="0">
+      <div class="gantt" id="gantt"></div>
+      <div class="legend">
+        <span><span class="swatch dash"></span>planejamento</span>
+        <span><span class="swatch"></span>tarefa em execução (até o PR)</span>
+        <span><span class="swatch thick"></span>prioridade alta</span>
+        <span><span class="swatch line"></span>decisão de uma pessoa</span>
+        <span><span class="dot r-app"></span>app-entregas</span>
+        <span><span class="dot r-portal"></span>portal-clientes</span>
+        <span><span class="dot r-hub"></span>hub</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <div class="stack prose">
+      <h2>A fila em três momentos</h2>
+      <p>Para escolher a próxima tarefa, o despachante olha primeiro a prioridade, depois a hora em que a tarefa entrou na fila. Tarefas com dependência pendente não entram na disputa.</p>
+    </div>
+    <div class="snaps">
+      <article class="snap">
+        <div class="time">10:10</div>
+        <div class="slot">
+          <div class="slot-label">Termina agora</div>
+          <div class="item r-portal"><span class="sw"></span><span>#31 bug · filtro de data</span><span class="why">PR aberto</span></div>
+        </div>
+        <div class="slot">
+          <div class="slot-label">Na fila, em ordem</div>
+          <div class="item r-portal running"><span class="sw"></span><span>#32 bug · checkout 500</span><span class="why">alta · 09:32</span></div>
+          <div class="item r-hub"><span class="sw"></span><span>#40 fix · link do rodapé</span><span class="why">normal · 09:22</span></div>
+          <div class="item r-app"><span class="sw"></span><span>#14 UX · telas de login</span><span class="why">normal · 10:02</span></div>
+          <div class="item r-app"><span class="sw"></span><span>#15 backend · login Google</span><span class="why">normal · 10:02</span></div>
+        </div>
+        <div class="slot">
+          <div class="slot-label">Esperando dependência</div>
+          <div class="item r-app"><span class="sw"></span><span>#16 Android, #17 iOS</span><span class="why">esperam #14 e #15</span></div>
+        </div>
+        <p class="note">O bug da Elisa entrou 10 minutos depois do fix do Diego, mas é de prioridade alta e vai primeiro.</p>
+      </article>
+
+      <article class="snap">
+        <div class="time">15:00</div>
+        <div class="slot">
+          <div class="slot-label">Termina agora</div>
+          <div class="item r-portal"><span class="sw"></span><span>#34 backend · exportar CSV</span><span class="why">PR aberto</span></div>
+        </div>
+        <div class="slot">
+          <div class="slot-label">Na fila, em ordem</div>
+          <div class="item r-app running"><span class="sw"></span><span>#16 Android · login Google</span><span class="why">normal · 14:40</span></div>
+          <div class="item r-app"><span class="sw"></span><span>#17 iOS · login Google</span><span class="why">normal · 14:40</span></div>
+          <div class="item r-app"><span class="sw"></span><span>#18 backend · cupons</span><span class="why">normal · 15:02</span></div>
+        </div>
+        <div class="slot">
+          <div class="slot-label">Esperando dependência</div>
+          <div class="item r-portal"><span class="sw"></span><span>#35 web · botão exportar</span><span class="why">espera merge do #34</span></div>
+          <div class="item r-app"><span class="sw"></span><span>#19 Android, #20 iOS · cupons</span><span class="why">esperam #18</span></div>
+        </div>
+        <p class="note">O #16 e o #17 só entraram na fila às 14:40, depois do merge do backend e da nota 10 do QA na <code>main</code>.</p>
+      </article>
+
+      <article class="snap">
+        <div class="time">19:10</div>
+        <div class="slot">
+          <div class="slot-label">Termina agora</div>
+          <div class="item r-app"><span class="sw"></span><span>#18 backend · cupons</span><span class="why">PR aberto</span></div>
+        </div>
+        <div class="slot">
+          <div class="slot-label">Na fila, em ordem</div>
+          <div class="item r-portal running"><span class="sw"></span><span>#35 web · botão exportar</span><span class="why">normal · 15:30</span></div>
+        </div>
+        <div class="slot">
+          <div class="slot-label">Esperando pessoas</div>
+          <div class="item r-app"><span class="sw"></span><span>PR #17 e PR #18</span><span class="why">merge da Ana</span></div>
+          <div class="item r-app"><span class="sw"></span><span>#19, #20 · cupons</span><span class="why">ficam para amanhã</span></div>
+        </div>
+        <p class="note">O botão do Fábio ficou 3h40 na fila: entrou às 15:30 e só começou às 19:10.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="stack">
+    <h2>Registro do dia</h2>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>Hora</th><th>Quem</th><th>Repositório</th><th>O que aconteceu</th><th>Estado</th></tr></thead>
+        <tbody id="log"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="stack">
+    <h2>Como foi para cada pessoa</h2>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>Pessoa</th><th>Pedido</th><th>Abriu</th><th>Espera na fila</th><th>PR pronto</th><th>Notas do QA</th></tr></thead>
+        <tbody>
+          <tr><td><span class="who">Bruno</span></td><td><span class="dot r-portal"></span>bug #31 · filtro de data ignora fuso</td><td class="t">09:05</td><td class="t">0 min</td><td class="t">10:10</td><td><span class="score low">8</span> → <span class="score">10</span></td></tr>
+          <tr><td><span class="who">Elisa</span></td><td><span class="dot r-portal"></span>bug #32 · checkout retorna 500 <span class="tag">alta</span></td><td class="t">09:30</td><td class="t">38 min</td><td class="t">11:05</td><td><span class="score">10</span></td></tr>
+          <tr><td><span class="who">Diego</span></td><td><span class="dot r-hub"></span>fix #40 · link quebrado no rodapé</td><td class="t">09:20</td><td class="t">1h43</td><td class="t">11:40</td><td><span class="score">10</span></td></tr>
+          <tr><td><span class="who">Ana</span></td><td><span class="dot r-app"></span>spec #12 · login com Google (4 tarefas)</td><td class="t">09:00</td><td class="t">20 min a 2h28</td><td class="t">18:10</td><td>#15: <span class="score low">6</span> → <span class="score low">9</span> → <span class="score">10</span>; #16: <span class="score low">7</span> → <span class="score">10</span>; #17: <span class="score low">9</span> → <span class="score">10</span></td></tr>
+          <tr><td><span class="who">Fábio</span></td><td><span class="dot r-portal"></span>spec #33 · exportar relatório CSV (2 tarefas)</td><td class="t">09:40</td><td class="t">2h28 e 3h40</td><td class="t">20:00</td><td><span class="score">10</span>; <span class="score">10</span></td></tr>
+          <tr><td><span class="who">Carla</span></td><td><span class="dot r-app"></span>spec #13 · carrinho com cupom (3 tarefas)</td><td class="t">09:10</td><td class="t">3h08 (#18)</td><td class="t">1 de 3</td><td>#19 e #20 ficam para amanhã</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="stack">
+    <h2>Números do dia</h2>
+    <div class="figures">
+      <div class="fig"><span class="v">10</span><span class="l">tarefas com PR aberto, de 12 criadas</span></div>
+      <div class="fig"><span class="v">10h52</span><span class="l">fila ocupada sem pausa (09:08 às 20:00)</span></div>
+      <div class="fig"><span class="v">≈ 65 min</span><span class="l">por tarefa, em média, com os ciclos de QA</span></div>
+      <div class="fig"><span class="v">3h40</span><span class="l">maior espera na fila (#35 do Fábio)</span></div>
+      <div class="fig"><span class="v">5</span><span class="l">ciclos de QA devolvidos com nota abaixo de 10</span></div>
+    </div>
+    <p class="prose">Com uma tarefa por vez, a capacidade fica em torno de <b>10 tarefas por dia</b>. Neste exemplo, as seis pessoas criaram 12 tarefas, e a fila já começa o dia seguinte com atraso. Se o volume real for parecido, a espera cresce a cada dia. É o sinal para abrir a change futura de paralelismo, que o design já prevê.</p>
+  </section>
+
+  <section class="stack">
+    <div class="stack prose">
+      <h2>O que o plano ainda não resolve com várias pessoas</h2>
+      <p>O plano atual parte de um único usuário. Para este cenário funcionar, faltam estas decisões:</p>
+    </div>
+    <div class="decisions">
+      <div class="decision">
+        <div class="stack"><h3>Quem pode abrir issues</h3><p>Hoje só issues suas disparam fluxos, como proteção contra injeção de instruções.</p></div>
+        <div class="proposal"><b>Proposta:</b> o registro de cada projeto lista os <code>solicitantes</code> (contas do GitHub). Issue de outra pessoa é ignorada e recebe um comentário explicando.</div>
+      </div>
+      <div class="decision">
+        <div class="stack"><h3>Quem aprova o plano e faz o merge</h3><p>Hoje é sempre você. Com 3 repositórios, isso vira um gargalo.</p></div>
+        <div class="proposal"><b>Proposta:</b> <code>responsaveis</code> por projeto (Ana, Fábio, você). Só eles colocam <code>plano-aprovado</code> e fazem merge. No <code>hub</code>, que publica, continua só você.</div>
+      </div>
+      <div class="decision">
+        <div class="stack"><h3>Quem pode usar prioridade alta</h3><p>Se qualquer pessoa marcar alta, todo mundo marca, e a prioridade perde o sentido.</p></div>
+        <div class="proposal"><b>Proposta:</b> só responsáveis definem <code>prioridade:alta</code>. Se um solicitante marcar, o Orquestrador remove o rótulo e avisa o responsável.</div>
+      </div>
+      <div class="decision">
+        <div class="stack"><h3>Justiça entre projetos</h3><p>Uma ordem só por chegada deixa uma spec grande ocupar a fila o dia inteiro. Neste exemplo, o app-entregas usou 5 das 10 vagas.</p></div>
+        <div class="proposal"><b>Proposta:</b> rodízio entre projetos com a mesma prioridade (app → portal → hub → app...), sem pular dependências.</div>
+      </div>
+      <div class="decision">
+        <div class="stack"><h3>Como cada pessoa é avisada</h3><p>O grupo do Telegram é só seu.</p></div>
+        <div class="proposal"><b>Proposta:</b> as outras pessoas são avisadas por menção (@) na issue do GitHub. O Telegram continua recebendo só os avisos para você.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  var START = 9 * 60, END = 20 * 60, SPAN = END - START;
+  function m(t) { var p = t.split(':'); return (+p[0]) * 60 + (+p[1]); }
+  function pct(t) { return ((m(t) - START) / SPAN * 100) + '%'; }
+  function w(a, b) { return ((m(b) - m(a)) / SPAN * 100) + '%'; }
+
+  var lanes = [
+    { name: 'Planejamento', sub: 'fluxo A · Orquestrador', items: [
+      { a: '09:00', b: '09:25', r: 'app', n: '#12', s: 'plano', plan: true },
+      { a: '09:25', b: '09:32', r: 'app', n: '#13', s: 'falta', plan: true },
+      { a: '09:40', b: '10:00', r: 'portal', n: '#33', s: 'plano', plan: true },
+      { a: '13:00', b: '13:20', r: 'app', n: '#13', s: 'plano', plan: true }
+    ]},
+    { name: 'Fila de execução', sub: 'fluxo C · 1 por vez', items: [
+      { a: '09:08', b: '10:10', r: 'portal', n: '#31 web', s: 'QA 8→10' },
+      { a: '10:10', b: '11:05', r: 'portal', n: '#32 back', s: 'QA 10', alta: true },
+      { a: '11:05', b: '11:40', r: 'hub', n: '#40 web', s: 'QA 10' },
+      { a: '11:40', b: '12:30', r: 'app', n: '#14 UX', s: 'QA 10' },
+      { a: '12:30', b: '14:00', r: 'app', n: '#15 back', s: 'QA 6→9→10' },
+      { a: '14:00', b: '15:00', r: 'portal', n: '#34 back', s: 'QA 10' },
+      { a: '15:00', b: '16:30', r: 'app', n: '#16 Android', s: 'QA 7→10' },
+      { a: '16:30', b: '18:10', r: 'app', n: '#17 iOS', s: 'QA 9→10' },
+      { a: '18:10', b: '19:10', r: 'app', n: '#18 back', s: 'QA 10' },
+      { a: '19:10', b: '20:00', r: 'portal', n: '#35 web', s: 'QA 10' }
+    ]},
+    { name: 'QA depois do merge', sub: 'fluxo E · main', items: [
+      { a: '10:30', b: '10:45', r: 'portal', n: '#31', s: '10' },
+      { a: '11:15', b: '11:30', r: 'portal', n: '#32', s: '10' },
+      { a: '12:05', b: '12:20', r: 'hub', n: '#40', s: '10' },
+      { a: '12:40', b: '12:52', r: 'app', n: '#14', s: '10' },
+      { a: '14:30', b: '14:40', r: 'app', n: '#15', s: '10' },
+      { a: '15:20', b: '15:30', r: 'portal', n: '#34', s: '10' },
+      { a: '16:45', b: '17:00', r: 'app', n: '#16', s: '10' }
+    ]},
+    { name: 'Pessoas', sub: 'aprovação e merge', marks: [
+      { t: '10:00', l: 'Ana aprova #12' },
+      { t: '10:30', l: 'merge #31', low: true },
+      { t: '11:15', l: 'merge #32' },
+      { t: '11:30', l: 'Fábio aprova #33', low: true },
+      { t: '12:00', l: 'você: merge #40' },
+      { t: '12:40', l: 'merge #14', low: true },
+      { t: '13:00', l: 'Carla responde #13' },
+      { t: '14:30', l: 'merge #15', low: true },
+      { t: '15:00', l: 'Ana aprova #13' },
+      { t: '15:20', l: 'merge #34', low: true },
+      { t: '16:45', l: 'merge #16' }
+    ]}
+  ];
+
+  var g = document.getElementById('gantt');
+  var axis = document.createElement('div'); axis.className = 'axis';
+  axis.innerHTML = '<div></div>';
+  var at = document.createElement('div'); at.className = 'track';
+  for (var h = 9; h <= 20; h++) {
+    var tk = document.createElement('span'); tk.className = 'tick';
+    tk.style.left = pct(h + ':00'); tk.textContent = (h < 10 ? '0' : '') + h + 'h';
+    at.appendChild(tk);
+  }
+  axis.appendChild(at); g.appendChild(axis);
+
+  lanes.forEach(function (ln) {
+    var row = document.createElement('div'); row.className = 'lane';
+    var nm = document.createElement('div'); nm.className = 'name';
+    nm.innerHTML = ln.name + '<small>' + ln.sub + '</small>';
+    var tr = document.createElement('div'); tr.className = 'track';
+    for (var h = 9; h <= 20; h++) {
+      var gl = document.createElement('div'); gl.className = 'gridline'; gl.style.left = pct(h + ':00'); tr.appendChild(gl);
+    }
+    (ln.items || []).forEach(function (it) {
+      var b = document.createElement('div');
+      b.className = 'bar r-' + it.r + (it.alta ? ' alta' : '') + (it.plan ? ' planning' : '');
+      b.style.left = pct(it.a); b.style.width = 'calc(' + w(it.a, it.b) + ' - 2px)';
+      b.title = it.n + ' · ' + it.a + '–' + it.b + ' · ' + it.s;
+      b.innerHTML = '<span class="n">' + it.n + '</span><span class="s">' + it.s + '</span>';
+      tr.appendChild(b);
+    });
+    (ln.marks || []).forEach(function (mk) {
+      var d = document.createElement('div'); d.className = 'mark' + (mk.low ? ' low' : '');
+      d.style.left = pct(mk.t); d.title = mk.t + ' · ' + mk.l;
+      d.innerHTML = '<span>' + mk.l + '</span>';
+      tr.appendChild(d);
+    });
+    row.appendChild(nm); row.appendChild(tr); g.appendChild(row);
+  });
+
+  var log = [
+    ['09:00', 'Ana', 'app', 'Abre a spec #12 "Login com Google". O Orquestrador começa o plano.', 'triagem'],
+    ['09:05', 'Bruno', 'portal', 'Abre o bug #31 "Filtro de data ignora fuso". Bug avulso, sem plano.', 'na-fila'],
+    ['09:08', 'Bruno', 'portal', '#31 começa com o agente Web. A fila estava vazia.', 'em-andamento'],
+    ['09:10', 'Carla', 'app', 'Abre a spec #13 "Carrinho com cupom", sem critérios de aceite.', 'triagem'],
+    ['09:20', 'Diego', 'hub', 'Abre o fix #40 "Link quebrado no rodapé".', 'na-fila'],
+    ['09:25', 'Ana', 'app', 'Plano do #12 comentado: #14 UX, #15 backend (tabela user_identities), #16 Android e #17 iOS, que dependem de #14 e #15.', 'aguardando-aprovacao'],
+    ['09:30', 'Elisa', 'portal', 'Abre o bug #32 "Checkout retorna 500" com prioridade alta.', 'na-fila'],
+    ['09:32', 'Carla', 'app', 'O Orquestrador pede os critérios de aceite do #13.', 'aguardando-usuario'],
+    ['09:40', 'Fábio', 'portal', 'Abre a spec #33 "Exportar relatório CSV". Plano às 10:00: #34 backend e #35 web, que depende do #34.', 'aguardando-aprovacao'],
+    ['09:35', 'Bruno', 'portal', '#31, ciclo 1 do QA: nota 8. Falta o teste de regressão para fuso negativo. Volta para o agente Web.', 'em-andamento'],
+    ['10:00', 'Ana', 'app', 'Aprova o plano do #12. #14 e #15 entram na fila; #16 e #17 esperam.', 'na-fila'],
+    ['10:10', 'Bruno', 'portal', '#31, ciclo 2: nota 10. PR aberto. A fila passa a vez para o #32 (alta), à frente do #40.', 'pr-aberto'],
+    ['10:30', 'Fábio', 'portal', 'Merge do PR #31. QA na main: nota 10.', 'concluido'],
+    ['11:05', 'Elisa', 'portal', '#32: nota 10 no primeiro ciclo. PR aberto. Merge do Fábio às 11:15.', 'pr-aberto'],
+    ['11:30', 'Fábio', 'portal', 'Aprova o plano do #33. #34 entra na fila, atrás do #14 e do #15.', 'na-fila'],
+    ['11:40', 'Diego', 'hub', '#40: nota 10. PR aberto. Só você faz merge no hub, porque ele publica no site.', 'pr-aberto'],
+    ['12:00', 'Você', 'hub', 'Merge do PR #40. O site é publicado. QA na main sem testar em produção: nota 10.', 'concluido'],
+    ['12:30', 'Ana', 'app', '#14 UX: telas de login nos 4 estados, nota 10. PR aberto e merge às 12:40.', 'concluido'],
+    ['13:00', 'Carla', 'app', 'Responde com os critérios. Plano do #13: #18 backend de cupons, #19 Android e #20 iOS.', 'aguardando-aprovacao'],
+    ['13:10', 'Ana', 'app', '#15 backend, ciclo 1: nota 6. Cobertura unitária de 84%, abaixo do mínimo de 90%.', 'em-andamento'],
+    ['13:35', 'Ana', 'app', '#15, ciclo 2: nota 9. Erro 500 com token expirado, um caso limite da spec.', 'em-andamento'],
+    ['14:00', 'Ana', 'app', '#15, ciclo 3: nota 10. O Arquiteto revisa a migração no PostgreSQL: ok. PR aberto.', 'pr-aberto'],
+    ['14:40', 'Ana', 'app', 'Merge do #15 e nota 10 na main. #16 e #17 entram na fila.', 'na-fila'],
+    ['15:00', 'Ana', 'app', 'Aprova o plano do #13. #18 entra na fila; #19 e #20 esperam o #18.', 'na-fila'],
+    ['15:30', 'Fábio', 'portal', 'Merge do #34 e nota 10 na main. #35 entra na fila, atrás de #17 e #18.', 'na-fila'],
+    ['15:50', 'Ana', 'app', '#16 Android, ciclo 1: nota 7. O botão Google não segue a especificação do UX e o estado de erro está sem texto.', 'em-andamento'],
+    ['16:30', 'Ana', 'app', '#16, ciclo 2: nota 10, com capturas de tela no PR. Merge às 16:45.', 'pr-aberto'],
+    ['17:20', 'Ana', 'app', '#17 iOS, ciclo 1: nota 9. Regressão visual na tela de perfil, que a tarefa não deveria alterar.', 'em-andamento'],
+    ['18:10', 'Ana', 'app', '#17, ciclo 2: nota 10. PR aberto, esperando o merge da Ana.', 'pr-aberto'],
+    ['19:10', 'Carla', 'app', '#18 backend de cupons: nota 10. PR aberto. #19 e #20 só depois do merge.', 'pr-aberto'],
+    ['20:00', 'Fábio', 'portal', '#35 web: nota 10. PR aberto. A fila fica vazia até a Ana fazer o merge do #18.', 'pr-aberto']
+  ];
+  log.sort(function (x, y) { return m(x[0]) - m(y[0]); });
+  var names = { app: 'app-entregas', portal: 'portal-clientes', hub: 'hub' };
+  var tb = document.getElementById('log');
+  log.forEach(function (r) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="t">' + r[0] + '</td><td><span class="who">' + r[1] + '</span></td>' +
+      '<td><span class="dot r-' + r[2] + '"></span>' + names[r[2]] + '</td><td>' + r[3] + '</td>' +
+      '<td><span class="state">' + r[4] + '</span></td>';
+    tb.appendChild(tr);
+  });
+})();
+</script>
