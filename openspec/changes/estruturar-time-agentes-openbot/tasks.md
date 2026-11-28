@@ -38,12 +38,12 @@
 - [x] 4.3.2 Incluir no CI a verificação de cobertura unitária ≥ 90% por módulo (Kover para `shared`, Android e backend Kotlin; `xccov` com script para iOS; thresholds do Vitest para web/Node), com exclusões num arquivo de configuração e o percentual no resumo da execução; verificar no piloto com um módulo a 90% ou mais (verde) e outro abaixo (vermelho)
 - [x] 4.3.3 Incluir no CI os testes de captura de tela (Roborazzi no Android, `swift-snapshot-testing` no iOS, Playwright na web) nos estados principal, vazio, carregando e erro, com fontes, animações e data fixadas, referências versionadas da `main` e upload das capturas e diferenças; verificar no piloto que uma mudança proposital de cor aparece na diferença e que duas execuções sem mudança não geram diferença
 - [x] 4.4 Garantir que o CI de branches de tarefa não alcança segredos de produção (environment `producao` restrito à `main`); verificar que um job de teste numa branch `agente/*` recebe acesso negado
-- [ ] 4.5 Criar `modelos/repo-projeto/AGENTS.md` (convenções do projeto para os agentes: módulos, comandos, como rodar testes) e `docs/novo-projeto.md` com o passo a passo de cadastro; verificar seguindo o passo a passo no piloto
+- [x] 4.5 Criar `modelos/repo-projeto/AGENTS.md` (convenções do projeto para os agentes: módulos, comandos, como rodar testes) e `docs/novo-projeto.md` com o passo a passo de cadastro; verificar seguindo o passo a passo no piloto
 
 ## 5. Repositório piloto
 
-- [ ] 5.1 Criar `marciocobo/openbot-piloto` (público, sem publicação e sem dados reais) com esqueleto KMP (`shared`, `androidApp`, `iosApp`), web mínima e backend mínimo com PostgreSQL e uma migração inicial, proteção da `main` igual à do `hub` e acesso de push para `dev-agentes`; verificar CI verde na `main`
-- [ ] 5.2 Cadastrar o piloto em `projetos/registro.yaml` e validar com `scripts/validar-registro.py`
+- [x] 5.1 Criar `marciocobo/openbot-piloto` (público, sem publicação e sem dados reais) com esqueleto KMP (`shared`, `androidApp`, `iosApp`), web mínima e backend mínimo com PostgreSQL e uma migração inicial, proteção da `main` igual à do `hub` e acesso de push para `dev-agentes`; verificar CI verde na `main`
+- [x] 5.2 Cadastrar o piloto em `projetos/registro.yaml` e validar com `scripts/validar-registro.py`
 
 ## 6. Fluxos do OpenBot
 
