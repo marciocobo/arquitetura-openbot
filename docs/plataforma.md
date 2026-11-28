@@ -80,7 +80,8 @@ Teste em 28/11 (UTC), com uma etapa de aprovação segurando cada execução de 
 ### Código (`src/main/github-connector-service.ts`, `src/main/github-mcp-proxy.ts`)
 
 - O agente recebe três acessos: o **servidor MCP oficial do GitHub** por um proxy local do OpenBot, a configuração do `gh` (`GH_CONFIG_DIR`) e um *credential helper* do `git`.
-- Nas chamadas MCP e no `git`, o proxy usa o **token do app** (`openbotgit[bot]`) quando o repositório está liberado na instalação do app; senão, o token da conta conectada (`dev-agentes`).
+- Nas chamadas MCP, o proxy usa o **token do app** (`openbotgit[bot]`) quando o repositório está liberado na instalação do app; senão, o token da conta conectada (`dev-agentes`).
+- No `git`, o push sai como **`dev-agentes`** (verificado na tarefa 2.3), mas só funciona em repositórios liberados no app: o acesso da conta passa pelo app, e sem ele o GitHub responde 403 mesmo com a `dev-agentes` colaboradora com escrita.
 
 ### VPS, 28/11/2026 19:05 (UTC), agente `Dev` (`claude-sonnet-5-5`) num tópico novo
 
@@ -120,3 +121,19 @@ Teste em 28/11 (UTC), com uma etapa de aprovação segurando cada execução de 
 
 - Uma conversa de agente leva o container a cerca de 2 GiB. Com 2 tarefas em paralelo, mais `QA` e `Orquestrador`, a estimativa é de 3 a 4 GiB: cabe nos 6 GiB, mas sem folga para 3 ou mais vagas. Medir de novo no piloto (7.5).
 - **1.4 concluída.**
+
+## 2.3 Proteção deste repositório
+
+- No plano gratuito do GitHub, repositório privado não aceita ruleset nem proteção de branch ("Upgrade to GitHub Pro or make this repository public"). Decisão de 28/11: repositório público, com o histórico consolidado num commit sem dados de infraestrutura (D14).
+- Rulesets iguais aos do `hub`: `main exige PR` (PR com 1 aprovação, só *squash*; administrador contorna só ao mesclar PR) e `proteger-main` (bloqueia atualização, exclusão e push forçado; só o administrador contorna). Nenhuma exceção para a `dev-agentes` nem para o app.
+- `dev-agentes` colaboradora com escrita; repositório liberado no app `OpenBotGit` em 28/11.
+
+| Teste (28/11/2026, UTC) | Quem | Resultado |
+|---|---|---|
+| Push direto na `main` | `marciocobo` (administrador), pelo Mac | recusado: "Changes must be made through a pull request" |
+| Push de branch, repositório fora do app | agente `Dev` (`dev-agentes`) | recusado: 403 "Permission ... denied to dev-agentes" |
+| Push da branch `agente/teste-protecao` | agente `Dev`, com o repositório no app | aceito às 19:34:58, autoria `dev-agentes`; apagada às 19:35:20 |
+| Push do mesmo commit na `main` | agente `Dev` | recusado: "Changes must be made through a pull request" e "Cannot update this protected ref" |
+
+- A `main` ficou em `fef8948` durante todo o teste. **2.3 concluída.**
+- Consequência para o fluxo de trabalho: mudanças neste repositório entram só por PR, mesclado pelo dono do time.
