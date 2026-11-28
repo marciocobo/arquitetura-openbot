@@ -47,7 +47,7 @@
 
 ## 6. Fluxos do OpenBot
 
-- [ ] 6.1 Montar o fluxo `A. Spec → Plano` (gatilho conforme 1.5), com consulta ao `Arquiteto` e ao `UX` quando aplicável e o plano comentado na issue; exportar para `fluxos/` e verificar com uma issue `spec` no piloto, incluindo uma especificação incompleta e uma de repositório não cadastrado
+- [x] 6.1 Montar o fluxo `A. Spec → Plano` (gatilho conforme 1.5), com consulta ao `Arquiteto` e ao `UX` quando aplicável e o plano comentado na issue; exportar para `fluxos/` e verificar com uma issue `spec` no piloto, incluindo uma especificação incompleta e uma de repositório não cadastrado
 - [ ] 6.2 Montar o fluxo `B. Plano aprovado → Tarefas`; verificar que nada é criado antes de `plano-aprovado` e que, depois, as issues filhas têm tipo, área, dependências e critérios de aceite
 - [ ] 6.3 Montar o fluxo `C. Entrega` (especialista ⇄ QA em ciclos com nota até 10, condição `qa_nota = 10` para abrir o PR, histórico de notas comentado na issue, bloqueio após três ciclos sem a nota subir, revisão do `Arquiteto` quando aplicável, PR com capturas, nota e artefatos do CI, tempo limite por etapa); verificar com uma tarefa que recebe 10 no primeiro ciclo e outra que recebe nota menor, é corrigida e chega a 10
 - [ ] 6.5 Montar o fluxo `D. Despachante` (até `limite_paralelo` tarefas em andamento em todos os projetos, recontagem antes de iniciar, ordem por prioridade e chegada, dependências, entrada de `bug`/`fix` avulsos, liberação da vaga no PR aberto, bloqueio ou conclusão); verificar com quatro tarefas prontas que nunca há mais de duas em andamento e que a ordem é a esperada
