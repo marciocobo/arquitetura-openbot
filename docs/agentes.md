@@ -6,16 +6,17 @@ Tarefa 3.7. Os oito agentes foram criados em 28/11/2026 no OpenBot 0.79.0 pela i
 
 | Agente no OpenBot | Arquivo | Modelo | Esforço | Instruções (caracteres) |
 |---|---|---|---|---|
-| `Orquestrador` | [`orquestrador.md`](../agentes/orquestrador.md) | Claude Opus 5.5 | Alto | 11.394 |
-| `Arquiteto` | [`arquiteto.md`](../agentes/arquiteto.md) | Claude Opus 5.5 | Alto | 7.681 |
-| `UX` | [`ux.md`](../agentes/ux.md) | Claude Sonnet 5.5 | Alto | 6.195 |
-| `Android` | [`android.md`](../agentes/android.md) | Claude Sonnet 5.5 | Alto | 6.455 |
-| `iOS` | [`ios.md`](../agentes/ios.md) | Claude Sonnet 5.5 | Alto | 6.505 |
-| `Web` | [`web.md`](../agentes/web.md) | Claude Sonnet 5.5 | Alto | 6.347 |
-| `Backend/Dados` | [`backend-dados.md`](../agentes/backend-dados.md) | Claude Sonnet 5.5 | Alto | 6.907 |
-| `QA (time)` | [`qa.md`](../agentes/qa.md) | Claude Sonnet 5.5 | Alto | 7.919 |
+| `Agent-Orquestrador` | [`orquestrador.md`](../agentes/orquestrador.md) | Claude Opus 5.5 | Alto | 11.394 |
+| `Agent-Arquiteto` | [`arquiteto.md`](../agentes/arquiteto.md) | Claude Opus 5.5 | Alto | 7.681 |
+| `Agent-UX` | [`ux.md`](../agentes/ux.md) | Claude Sonnet 5.5 | Alto | 6.195 |
+| `Agent-Android` | [`android.md`](../agentes/android.md) | Claude Sonnet 5.5 | Alto | 6.455 |
+| `Agent-iOS` | [`ios.md`](../agentes/ios.md) | Claude Sonnet 5.5 | Alto | 6.505 |
+| `Agent-Web` | [`web.md`](../agentes/web.md) | Claude Sonnet 5.5 | Alto | 6.347 |
+| `Agent-Backend/Dados` | [`backend-dados.md`](../agentes/backend-dados.md) | Claude Sonnet 5.5 | Alto | 6.907 |
+| `Agent-QA (time)` | [`qa.md`](../agentes/qa.md) | Claude Sonnet 5.5 | Alto | 7.919 |
 
-- O `QA` do time se chama `QA (time)` para não se confundir com o `QA` atual, que continua nos fluxos do `hub` até a migração (D8, D10).
+- Nomes com o prefixo `Agent-` (pedido do dono do time em 28/11/2026, mesmo padrão do `Agent-Polo`). Nas instruções e nas specs os papéis continuam sem o prefixo (`Orquestrador`, `QA`...).
+- O `QA` do time se chama `Agent-QA (time)` para não se confundir com o `QA` atual, que continua nos fluxos do `hub` até a migração (D8, D10).
 - Demais configurações ficaram no padrão do OpenBot, conferido no `Orquestrador`: permissões "Acesso completo", pastas "Todos os arquivos", memória do OpenBot ligada, "Mostrar o plano antes de tarefas longas" e "O agente inicia novos chats" desligados (assim o agente não para esperando resposta numa etapa de fluxo).
 - Conversas em paralelo por agente (D4): o OpenBot não mostra esse ajuste por agente na interface web; vale o padrão do servidor, "Parallel threads per agent" = 4, acima do mínimo de 2. Execuções simultâneas no servidor: 8 (`docs/plataforma.md`, 1.2).
 
