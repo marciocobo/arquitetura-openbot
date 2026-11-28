@@ -37,3 +37,29 @@ Repositórios vigiados: `marciocobo/openbot-piloto` e `marciocobo/openbot-teste-
 | Repositório não cadastrado | [teste-gatilhos #4](https://github.com/marciocobo/openbot-teste-gatilhos/issues/4) | Explica que o projeto não está no registro e como pedir a conexão; `estado:bloqueado` |
 
 As specs #2 e #3 ficam abertas, esperando `plano-aprovado`, para o teste do fluxo `B` (6.2).
+
+## B. Plano aprovado → Tarefas (tarefa 6.2)
+
+Arquivo: [`fluxos/b-plano-aprovado-tarefas.openbot-workflow.json`](../fluxos/b-plano-aprovado-tarefas.openbot-workflow.json). Importado e ativo em 28/11/2026.
+
+| Etapa | Agente | Faz |
+|---|---|---|
+| Gatilho | — | Rótulo `plano-aprovado` adicionado, sem bot |
+| Conferir a aprovação | `Agent-Orquestrador` | Projeto no registro, quem aprovou é responsável, a issue é `spec` em `estado:aguardando-aprovacao` com plano publicado; senão remove o rótulo e explica |
+| Criar as tarefas | `Agent-Orquestrador` | Uma issue filha por tarefa do último plano, na ordem: `[T<n>]`, `Especificação: #`, `Plano:`, `Depende de:`, critérios de aceite; rótulos de tipo, área, prioridade e estado (`na-fila` ou `aguardando-dependencia`); não duplica em execução repetida; spec em `estado:em-andamento` com o resumo |
+
+Mesmos repositórios vigiados do fluxo `A`.
+
+### Verificação no piloto, 28/11/2026
+
+- **Antes de `plano-aprovado`**: com os planos das specs #2 e #3 publicados, o piloto só tinha as duas specs e nenhuma branch `agente/*`. A spec #3, que não foi aprovada, continua sem tarefas.
+- **Depois de `plano-aprovado` na #2** (pelo dono do time, responsável), a partir do plano v2:
+
+| Issue | Tarefa | Rótulos | Depende de |
+|---|---|---|---|
+| [#4](https://github.com/marciocobo/openbot-piloto/issues/4) | [T1] Especificar a linha do total na tela Itens | `feature`, `area:ux`, `prioridade:normal`, `estado:na-fila` | — |
+| [#5](https://github.com/marciocobo/openbot-piloto/issues/5) | [T2] Lógica do total no shared e linha na tela compartilhada | `feature`, `area:android`, `prioridade:normal`, `estado:aguardando-dependencia` | #4 |
+| [#6](https://github.com/marciocobo/openbot-piloto/issues/6) | [T3] Linha do total na web | `feature`, `area:web`, `prioridade:normal`, `estado:aguardando-dependencia` | #4 |
+
+  Cada filha traz os critérios de aceite numerados e o fora de escopo do plano; a spec #2 foi para `estado:em-andamento` com o comentário de resumo (tabela com estado, dependências, PR e nota do QA). Nenhuma branch foi criada: iniciar as tarefas é do `Despachante` (6.5).
+- Fica para a 6.9.1: `plano-aprovado` adicionado por quem não é responsável (precisa das contas de teste).
