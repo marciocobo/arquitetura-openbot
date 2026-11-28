@@ -13,7 +13,7 @@ A operação da VPS e da instalação do OpenBot fica num repositório privado d
 | [`modelos/`](modelos/) | [`adr.md`](modelos/adr.md) e [`convencoes-postgresql.md`](modelos/convencoes-postgresql.md). |
 | [`modelos/repo-projeto/`](modelos/repo-projeto/) | O que todo repositório de projeto recebe: modelos de issue, rótulos (`labels.json`), workflows de CI e `AGENTS.md`. |
 | [`projetos/`](projetos/) | [`registro.yaml`](projetos/registro.yaml): projetos atendidos, dono do time, responsáveis, solicitantes e `limite_paralelo`. Muda só por PR. |
-| [`scripts/`](scripts/) | Utilitários: [`validar-registro.py`](scripts/validar-registro.py), [`montar-instrucoes.py`](scripts/montar-instrucoes.py) (texto de cada agente para colar no OpenBot) e testes em [`scripts/testes/`](scripts/testes/). |
+| [`scripts/`](scripts/) | Utilitários: [`validar-registro.py`](scripts/validar-registro.py), [`montar-instrucoes.py`](scripts/montar-instrucoes.py) (texto de cada agente para colar no OpenBot), [`aplicar-rotulos.sh`](scripts/aplicar-rotulos.sh) (cria ou atualiza os rótulos do time num repositório) e testes em [`scripts/testes/`](scripts/testes/). |
 | [`docs/`](docs/) | Operação e resultados: [`plataforma.md`](docs/plataforma.md) (o que foi verificado no OpenBot) e [`simulacoes/`](docs/simulacoes/). |
 | [`openspec/`](openspec/) | Specs, design e tarefas (OpenSpec). |
 

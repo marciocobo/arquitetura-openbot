@@ -1,0 +1,125 @@
+{
+  "versao": 1,
+  "rotulos": [
+    {
+      "name": "spec",
+      "color": "1d76db",
+      "description": "Especificação de funcionalidade para o time de agentes"
+    },
+    {
+      "name": "plano-aprovado",
+      "color": "0e8a16",
+      "description": "Plano aprovado por um responsável; libera as tarefas"
+    },
+    {
+      "name": "feature",
+      "color": "a2eeef",
+      "description": "Tarefa de funcionalidade nova"
+    },
+    {
+      "name": "bug",
+      "color": "d73a4a",
+      "description": "Defeito em algo que já existe"
+    },
+    {
+      "name": "fix",
+      "color": "fbca04",
+      "description": "Ajuste pequeno e bem definido"
+    },
+    {
+      "name": "area:ux",
+      "color": "c5def5",
+      "description": "Área: fluxos e telas"
+    },
+    {
+      "name": "area:android",
+      "color": "c5def5",
+      "description": "Área: app Android e shared"
+    },
+    {
+      "name": "area:ios",
+      "color": "c5def5",
+      "description": "Área: app iOS e integração Swift"
+    },
+    {
+      "name": "area:web",
+      "color": "c5def5",
+      "description": "Área: app web"
+    },
+    {
+      "name": "area:backend",
+      "color": "c5def5",
+      "description": "Área: API, dados e migrações"
+    },
+    {
+      "name": "area:arquitetura",
+      "color": "c5def5",
+      "description": "Área: ADRs, contratos e módulos"
+    },
+    {
+      "name": "conectar-repo",
+      "color": "5319e7",
+      "description": "Pedido de conexão de repositório ao time"
+    },
+    {
+      "name": "estado:triagem",
+      "color": "bfdadc",
+      "description": "Orquestrador conferindo o pedido"
+    },
+    {
+      "name": "estado:aguardando-usuario",
+      "color": "fbca04",
+      "description": "Esperando resposta ou ação de uma pessoa"
+    },
+    {
+      "name": "estado:aguardando-aprovacao",
+      "color": "fbca04",
+      "description": "Plano publicado, esperando plano-aprovado"
+    },
+    {
+      "name": "estado:na-fila",
+      "color": "bfdadc",
+      "description": "Pronta, esperando vaga"
+    },
+    {
+      "name": "estado:aguardando-dependencia",
+      "color": "bfdadc",
+      "description": "Esperando outra tarefa terminar"
+    },
+    {
+      "name": "estado:em-andamento",
+      "color": "bfdadc",
+      "description": "Especialista trabalhando"
+    },
+    {
+      "name": "estado:qa",
+      "color": "bfdadc",
+      "description": "Em validação pelo QA"
+    },
+    {
+      "name": "estado:pr-aberto",
+      "color": "bfdadc",
+      "description": "QA deu nota 10; PR esperando merge"
+    },
+    {
+      "name": "estado:bloqueado",
+      "color": "b60205",
+      "description": "Parada; precisa de decisão ou ação"
+    },
+    {
+      "name": "estado:concluido",
+      "color": "0e8a16",
+      "description": "Mesclada e aprovada no QA pós-merge"
+    },
+    {
+      "name": "prioridade:alta",
+      "color": "b60205",
+      "description": "Prioridade alta (vale só se definida por um responsável)"
+    },
+    {
+      "name": "prioridade:normal",
+      "color": "ededed",
+      "description": "Prioridade normal"
+    }
+  ]
+}
