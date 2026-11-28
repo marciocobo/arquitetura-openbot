@@ -27,7 +27,7 @@
 - [x] 3.5 Escrever `agentes/android.md`, `agentes/ios.md` e `agentes/web.md` com stack (D7), pasta de trabalho por issue (D5), branch, testes unitários com cobertura ≥ 90% por módulo e uso do CI
 - [x] 3.5.1 Escrever `agentes/backend-dados.md` com PostgreSQL (convenções de D7, migrações só aditivas por padrão, seeds fictícios, proibição de acessar bancos de produção) e `modelos/convencoes-postgresql.md`; revisar contra os requirements de banco das specs `registro-projetos` e `validacao-ci`
 - [x] 3.6 Escrever `agentes/qa.md` a partir das instruções do `QA` atual, acrescentando o ciclo de validação de D12 (comparação com a spec, testes visuais, regressivo, CI e cobertura ≥ 90%), a nota de 0 a 10 com o formato do relatório, a regra de só apontar problemas com base na spec, no `UX`, na `main` ou no CI, QA pós-merge e regra para projetos que publicam em produção; verificar aplicando as instruções a um relatório fictício com nota 10 e outro com nota 7
-- [ ] 3.7 Criar os oito agentes no OpenBot com as instruções e os modelos de D8, "Parallel threads" ≥ 2 em cada agente e "Threads at the same time" do servidor em 8 (D4), sem alterar `Dev`, `QA` e `Telegram Orchestrator` atuais; verificar a lista de agentes no app e registrar em `docs/agentes.md`
+- [x] 3.7 Criar os oito agentes no OpenBot com as instruções e os modelos de D8, "Parallel threads" ≥ 2 em cada agente e "Threads at the same time" do servidor em 8 (D4), sem alterar `Dev`, `QA` e `Telegram Orchestrator` atuais; verificar a lista de agentes no app e registrar em `docs/agentes.md`
 
 ## 4. Modelo de repositório de projeto
 
