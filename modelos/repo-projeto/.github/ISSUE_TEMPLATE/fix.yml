@@ -1,0 +1,36 @@
+name: Correção
+description: Pedir um ajuste pequeno e bem definido (texto, cor, regra simples), sem defeito a reproduzir.
+title: "Fix: "
+labels: ["fix"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Correções pequenas seguem direto para a fila depois da triagem, sem plano para aprovar. Se o pedido for maior, o `Orquestrador` pede para abrir uma especificação.
+
+        O repositório é público: não escreva senhas, tokens, chaves, dados reais de pessoas nem detalhes de servidores.
+  - type: checkboxes
+    id: plataformas
+    attributes:
+      label: Plataformas
+      options:
+        - label: android
+        - label: ios
+        - label: web
+        - label: backend
+  - type: textarea
+    id: o-que-corrigir
+    attributes:
+      label: O que corrigir
+      description: Onde está e como deve ficar.
+      placeholder: 'Ex.: no Histórico, a etiqueta "Devolvida" deve usar a cor de alerta (laranja), não a de erro.'
+    validations:
+      required: true
+  - type: textarea
+    id: como-verificar
+    attributes:
+      label: Como verificar
+      description: Como saber que ficou certo. Vira o critério de aceite.
+      placeholder: 'Ex.: abrir o Histórico com uma entrega devolvida; a etiqueta aparece laranja.'
+    validations:
+      required: true

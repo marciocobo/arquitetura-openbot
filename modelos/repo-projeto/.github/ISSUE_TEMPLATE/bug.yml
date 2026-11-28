@@ -1,0 +1,58 @@
+name: Bug
+description: Relatar um defeito em algo que já existe.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        O `Orquestrador` confere se há passos para reproduzir e o resultado esperado, define a área e coloca a correção na fila, sem plano para aprovar. A correção começa por um teste que reproduz o defeito.
+
+        O repositório é público: não escreva senhas, tokens, chaves, dados reais de pessoas nem detalhes de servidores.
+  - type: checkboxes
+    id: plataformas
+    attributes:
+      label: Onde acontece
+      options:
+        - label: android
+        - label: ios
+        - label: web
+        - label: backend
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      description: Lista numerada, do início, com os dados usados (fictícios).
+      placeholder: |
+        1. Abrir o app sem internet.
+        2. Tocar em "Histórico".
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado
+      placeholder: 'Ex.: aparece o erro "Não foi possível carregar o histórico." com o botão "Tentar de novo".'
+    validations:
+      required: true
+  - type: textarea
+    id: obtido
+    attributes:
+      label: Resultado obtido
+      placeholder: "Ex.: a tela fica em branco."
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão ou ambiente
+      description: Versão do app, navegador ou sistema, se souber.
+    validations:
+      required: false
+  - type: textarea
+    id: evidencias
+    attributes:
+      label: Evidências
+      description: Capturas de tela, vídeos ou mensagens de erro (sem dados reais).
+    validations:
+      required: false

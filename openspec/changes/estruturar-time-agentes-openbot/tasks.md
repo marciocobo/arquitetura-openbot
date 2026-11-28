@@ -31,8 +31,8 @@
 
 ## 4. Modelo de repositório de projeto
 
-- [ ] 4.1 Criar `modelos/repo-projeto/.github/ISSUE_TEMPLATE/` com `spec.yml`, `bug.yml` e `fix.yml` (D9); verificar o formulário renderizado no repositório piloto
-- [ ] 4.2 Criar `modelos/repo-projeto/labels.json` e `scripts/aplicar-rotulos.sh` que cria ou atualiza os rótulos de D9 num repositório; verificar rodando no piloto e listando os rótulos
+- [x] 4.1 Criar `modelos/repo-projeto/.github/ISSUE_TEMPLATE/` com `spec.yml`, `bug.yml` e `fix.yml` (D9); verificar o formulário renderizado no repositório piloto
+- [x] 4.2 Criar `modelos/repo-projeto/labels.json` e `scripts/aplicar-rotulos.sh` que cria ou atualiza os rótulos de D9 num repositório; verificar rodando no piloto e listando os rótulos
 - [ ] 4.3 Criar o workflow de CI KMP (`ci.yml`): Android e `shared` em Ubuntu, iOS em macOS só quando `iosApp/` ou `shared/` mudar, web e backend por caminho, com cache e upload de artefatos de teste; verificar com uma execução verde no piloto
 - [ ] 4.3.1 Incluir no job de backend um PostgreSQL como *service container*, aplicar todas as migrações num banco vazio e rodar os testes sobre ele; verificar com uma execução verde e outra com migração quebrada propositalmente ficando vermelha
 - [ ] 4.3.2 Incluir no CI a verificação de cobertura unitária ≥ 90% por módulo (Kover para `shared`, Android e backend Kotlin; `xccov` com script para iOS; thresholds do Vitest para web/Node), com exclusões num arquivo de configuração e o percentual no resumo da execução; verificar no piloto com um módulo a 90% ou mais (verde) e outro abaixo (vermelho)

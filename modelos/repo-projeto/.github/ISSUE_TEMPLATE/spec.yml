@@ -1,0 +1,64 @@
+name: Especificação
+description: Pedir uma funcionalidade nova ou uma mudança ao time de agentes.
+title: "Spec: "
+labels: ["spec"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        O `Orquestrador` confere se a especificação tem objetivo, plataformas e critérios de aceite, monta um plano e o publica aqui. Nada é implementado antes de um responsável do projeto adicionar o rótulo `plano-aprovado`.
+
+        O repositório é público: não escreva senhas, tokens, chaves, dados reais de pessoas nem detalhes de servidores.
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: O que deve existir ou mudar, e por quê. Uma ou duas frases.
+      placeholder: "Ex.: o entregador vê a lista das entregas dos últimos 30 dias para conferir o que já fez."
+    validations:
+      required: true
+  - type: textarea
+    id: usuarios
+    attributes:
+      label: Usuários
+      description: Quem usa e em que situação.
+      placeholder: "Ex.: entregador, no fim do dia, pelo celular."
+    validations:
+      required: false
+  - type: checkboxes
+    id: plataformas
+    attributes:
+      label: Plataformas
+      description: Marque todas as afetadas.
+      options:
+        - label: android
+        - label: ios
+        - label: web
+        - label: backend
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceite
+      description: Lista numerada de condições verificáveis. O QA marca cada uma como atendida ou não.
+      placeholder: |
+        1. A lista mostra data, endereço e status de cada entrega.
+        2. A entrega mais recente aparece primeiro.
+        3. Sem entregas, aparece a mensagem "Nenhuma entrega nos últimos 30 dias."
+        4. Sem internet, aparece um erro com o botão "Tentar de novo".
+    validations:
+      required: true
+  - type: textarea
+    id: fora-de-escopo
+    attributes:
+      label: Fora de escopo
+      description: O que não deve ser feito agora.
+      placeholder: "Ex.: filtros e busca."
+    validations:
+      required: false
+  - type: textarea
+    id: referencias
+    attributes:
+      label: Referências
+      description: Links, telas de referência, issues relacionadas. Imagens podem ser coladas aqui.
+    validations:
+      required: false
