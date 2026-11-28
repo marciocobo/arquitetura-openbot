@@ -1,0 +1,278 @@
+name: CI
+
+# Build e testes de cada plataforma a cada push e PR (design D6, spec validacao-ci).
+# Sem segredos: nenhum job usa secrets nem publica nada.
+# Referências das capturas de tela: um commit com "[gravar-referencias]" na mensagem grava as capturas
+# em vez de compará-las e as publica no artefato "referencias-*", para serem versionadas no repositório.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_VERSION: "8.13"
+  GRAVAR: ${{ contains(github.event.head_commit.message, '[gravar-referencias]') }}
+
+jobs:
+  mudancas:
+    name: O que mudou
+    runs-on: ubuntu-latest
+    outputs:
+      kotlin: ${{ steps.filtro.outputs.kotlin }}
+      ios: ${{ steps.filtro.outputs.ios }}
+      web: ${{ steps.filtro.outputs.web }}
+      backend: ${{ steps.filtro.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: filtro
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            comum: &comum
+              - 'gradle/**'
+              - '*.gradle.kts'
+              - 'gradle.properties'
+              - 'config/**'
+              - 'scripts/**'
+              - '.github/workflows/ci.yml'
+            kotlin:
+              - *comum
+              - 'shared/**'
+              - 'androidApp/**'
+            ios:
+              - *comum
+              - 'shared/**'
+              - 'iosApp/**'
+            web:
+              - 'web/**'
+              - 'config/**'
+              - '.github/workflows/ci.yml'
+            backend:
+              - *comum
+              - 'server/**'
+              - 'openapi/**'
+
+  android:
+    name: Android e shared
+    needs: mudancas
+    if: needs.mudancas.outputs.kotlin == 'true' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "${{ env.GRADLE_VERSION }}" }
+      - name: Testes unitários e comparação das capturas de tela
+        if: env.GRAVAR != 'true'
+        run: gradle --no-daemon :shared:jvmTest :androidApp:verifyRoborazziDebug
+      - name: Gravar referências das capturas de tela
+        if: env.GRAVAR == 'true'
+        run: gradle --no-daemon :shared:jvmTest :androidApp:recordRoborazziDebug
+      - uses: actions/upload-artifact@v4
+        if: env.GRAVAR == 'true'
+        with:
+          name: referencias-android
+          path: androidApp/src/test/screenshots/
+      - name: Relatórios de cobertura
+        if: always()
+        run: gradle --no-daemon :shared:koverXmlReport :androidApp:koverXmlReportDebug
+      - name: Resumo da cobertura
+        if: always()
+        run: python3 scripts/resumo-cobertura.py shared=shared/build/reports/kover/report.xml androidApp=androidApp/build/reports/kover/reportDebug.xml
+      - name: Cobertura mínima de 90%
+        run: |
+          gradle --no-daemon :shared:koverVerify
+          python3 scripts/resumo-cobertura.py --verificar androidApp=androidApp/build/reports/kover/reportDebug.xml
+      - name: APK de debug
+        run: gradle --no-daemon :androidApp:assembleDebug
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android
+          path: |
+            androidApp/build/outputs/apk/debug/*.apk
+            androidApp/build/outputs/roborazzi/
+            shared/build/reports/
+            androidApp/build/reports/
+          if-no-files-found: ignore
+
+  ios:
+    name: iOS
+    needs: mudancas
+    if: needs.mudancas.outputs.ios == 'true' || github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "${{ env.GRADLE_VERSION }}" }
+      - name: Framework do shared para o simulador
+        run: gradle --no-daemon :shared:linkDebugFrameworkIosSimulatorArm64
+      - name: Gerar o projeto do Xcode
+        run: |
+          brew install xcodegen
+          cd iosApp && xcodegen
+      - name: Escolher o simulador
+        id: simulador
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          dispositivos = json.load(sys.stdin)['devices']
+          iphones = [d for runtime, lista in sorted(dispositivos.items(), reverse=True) if 'iOS' in runtime for d in lista if d['name'].startswith('iPhone')]
+          print(iphones[0]['udid'])")
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          xcrun simctl list devices available | grep "$id"
+      - name: Testes e capturas de tela
+        continue-on-error: ${{ env.GRAVAR == 'true' }}
+        env:
+          TEST_RUNNER_SNAPSHOT_TESTING_RECORD: ${{ env.GRAVAR == 'true' && 'all' || 'never' }}
+        run: |
+          xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp \
+            -destination "platform=iOS Simulator,id=${{ steps.simulador.outputs.id }}" \
+            -derivedDataPath build/ios -enableCodeCoverage YES -resultBundlePath build/ios/Resultado.xcresult | tail -80
+          exit "${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@v4
+        if: env.GRAVAR == 'true'
+        with:
+          name: referencias-ios
+          path: iosApp/iosAppTests/__Snapshots__/
+      - name: Cobertura mínima de 90%
+        if: env.GRAVAR != 'true'
+        run: python3 scripts/cobertura-ios.py build/ios/Resultado.xcresult
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios
+          path: |
+            build/ios/Build/Products/Debug-iphonesimulator/iosApp.app
+            build/ios/Resultado.xcresult
+          if-no-files-found: ignore
+
+  web:
+    name: Web
+    needs: mudancas
+    if: needs.mudancas.outputs.web == 'true' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Tipos
+        run: npm run lint
+      - name: Testes unitários e cobertura (mínimo 90%)
+        run: npm run test:cobertura
+      - name: Resumo da cobertura
+        if: always()
+        run: python3 ../scripts/resumo-cobertura.py web=coverage/coverage-summary.json
+      - name: Build
+        run: npm run build
+      - name: Navegador das capturas de tela
+        run: npx playwright install --with-deps chromium
+      - name: Comparar capturas de tela
+        if: env.GRAVAR != 'true'
+        run: npm run test:capturas
+      - name: Gravar referências das capturas de tela
+        if: env.GRAVAR == 'true'
+        run: npm run test:capturas -- --update-snapshots
+      - uses: actions/upload-artifact@v4
+        if: env.GRAVAR == 'true'
+        with:
+          name: referencias-web
+          path: web/testes-e2e/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web
+          path: |
+            web/.next/
+            !web/.next/cache/
+            web/playwright-report/
+            web/test-results/
+            web/coverage/
+          if-no-files-found: ignore
+
+  backend:
+    name: Backend com PostgreSQL
+    needs: mudancas
+    if: needs.mudancas.outputs.backend == 'true' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: piloto
+          POSTGRES_USER: piloto
+          POSTGRES_PASSWORD: piloto-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U piloto" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGDATABASE: piloto
+      PGUSER: piloto
+      PGPASSWORD: piloto-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "${{ env.GRADLE_VERSION }}" }
+      - name: Testes unitários
+        run: gradle --no-daemon :server:test
+      - name: Migrações num banco vazio e testes de integração
+        run: gradle --no-daemon :server:integrationTest
+      - name: Relatório de cobertura
+        if: always()
+        run: gradle --no-daemon :server:koverXmlReport
+      - name: Resumo da cobertura
+        if: always()
+        run: python3 scripts/resumo-cobertura.py server=server/build/reports/kover/report.xml
+      - name: Cobertura mínima de 90%
+        run: gradle --no-daemon :server:koverVerify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend
+          path: server/build/reports/
+          if-no-files-found: ignore
+
+  concluido:
+    # Único check exigido pela regra da main: passa só se nenhum job falhou ou foi cancelado.
+    # Jobs pulados (sem mudança no caminho) não bloqueiam.
+    name: CI concluído
+    if: always()
+    needs: [mudancas, android, ios, web, backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Resultado dos jobs
+        env:
+          RESULTADOS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "Resultados: $RESULTADOS"
+          if echo "$RESULTADOS" | grep -qE '"(failure|cancelled)"'; then
+            echo "::error::Algum job do CI falhou ou foi cancelado."
+            exit 1
+          fi
