@@ -84,6 +84,8 @@ O código inicial (`shared/`, `androidApp/`, `iosApp/`, `web/`, `server/`, `open
 scripts/conferir-projeto.sh dono/repo
 ```
 
+Resultado no piloto em 28/11/2026, depois do merge do PR do esqueleto: "Tudo certo." (20 conferências).
+
 Só lê. Confere visibilidade, rulesets (com o CI exigido), rótulos, arquivos do modelo na `main`, environment `producao` e a `dev-agentes` sem administração. A instalação do app (passo 5.2) é conferida à mão: a API não a mostra com o token do `gh`.
 
 ## 8. Registrar

@@ -16,8 +16,28 @@ dono_do_time: marciocobo
 # Inteiro de 1 a 6. Subir só depois de medir no piloto (tarefa 7.5).
 limite_paralelo: 2
 
-# Nenhum projeto cadastrado ainda. O piloto entra na tarefa 5.2.
-projetos: []
+projetos:
+  # Piloto do time (tarefas 5.1 e 5.2): público, dados fictícios, sem publicação.
+  # Montado a partir de modelos/repo-projeto e conferido com scripts/conferir-projeto.sh;
+  # por isso entra ativo, sem o fluxo de conexão (D13).
+  - id: openbot-piloto
+    repositorio: marciocobo/openbot-piloto
+    plataformas: [android, ios, web, backend]
+    stack:
+      mobile: kmp-compose
+      web: nextjs-typescript
+      backend: ktor
+    adr: null
+    banco: postgresql
+    verificacao:
+      android: gradle :shared:jvmTest :androidApp:verifyRoborazziDebug :shared:koverVerify
+      ios: xcodebuild test -project iosApp/iosApp.xcodeproj -scheme iosApp -destination "platform=iOS Simulator,name=iPhone 16"
+      web: cd web && npm ci && npm run test:cobertura && npm run build && npm run test:capturas
+      backend: gradle :server:test :server:integrationTest :server:koverVerify
+    publica_em_producao: false
+    situacao: ativo
+    responsaveis: [marciocobo]
+    solicitantes: []
 
 # Exemplo comentado de um projeto (fictício). Para cadastrar, copie o bloco para dentro de
 # `projetos:` (trocando `[]` por uma lista) e ajuste os campos.

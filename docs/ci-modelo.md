@@ -28,6 +28,8 @@ Tarefas 4.3 a 4.4. O workflow está em [`modelos/repo-projeto/.github/workflows/
 | 4.3.3 | Duas execuções sem mudança de tela | sem diferença | [46188371674](https://github.com/marciocobo/openbot-piloto/actions/runs/46188371674), [46190561025](https://github.com/marciocobo/openbot-piloto/actions/runs/46190561025) |
 | 4.4 | Job na branch `agente/0-teste-producao` pedindo o environment `producao` | negado antes de qualquer passo: "is not allowed to deploy to producao due to environment protection rules" | [46191534416](https://github.com/marciocobo/openbot-piloto/actions/runs/46191534416) |
 
+| 5.1 | Primeira execução na `main` do piloto, depois do merge do esqueleto (PR #1) | verde nos seis jobs | [46195019161](https://github.com/marciocobo/openbot-piloto/actions/runs/46195019161) |
+
 As branches de teste (`teste/vermelhos`, `teste/cobertura`, `agente/0-teste-producao`) foram apagadas depois.
 
 ## Observações
