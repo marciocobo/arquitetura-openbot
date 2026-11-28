@@ -14,9 +14,9 @@
 - [x] 2.2 Definir o formato de `projetos/registro.yaml` (identificador, repositório, plataformas, stack, ADR, comandos de verificação, `publica_em_producao`, `situacao`: `em-adaptacao` ou `ativo`) com um projeto de exemplo comentado, e um script `scripts/validar-registro.py` que acusa campos obrigatórios ausentes; verificar rodando o script com um item válido e um incompleto
 - [x] 2.2.1 Incluir `limite_paralelo: 2` no `registro.yaml` e no `scripts/validar-registro.py` (inteiro de 1 a 6); verificar com um valor válido e um inválido
 - [x] 2.2.2 Incluir no `registro.yaml` o dono do time e, por projeto, `responsaveis` e `solicitantes` (contas do GitHub), com validação no `scripts/validar-registro.py` (conta repetida nos dois papéis, projeto sem responsável); verificar com um registro válido e um inválido
-- [ ] 2.3 Tornar este repositório público (sem dados de infraestrutura no conteúdo nem no histórico; decisão de 28/11), dar à conta `dev-agentes` push sem administração, proteger a `main` dele (PR obrigatório, merge só do dono) e verificar, de dentro do container, que o clone e o push numa branch funcionam e o push na `main` é recusado
+- [x] 2.3 Tornar este repositório público (sem dados de infraestrutura no conteúdo nem no histórico; decisão de 28/11), dar à conta `dev-agentes` push sem administração, proteger a `main` dele (PR obrigatório, merge só do dono) e verificar, de dentro do container, que o clone e o push numa branch funcionam e o push na `main` é recusado
 
-- [ ] 2.4 Criar neste repositório o modelo de issue `conectar-repo.yml` (endereço, plataformas, stack, publica em produção) e o rótulo `conectar-repo`; verificar o formulário renderizado no GitHub
+- [x] 2.4 Criar neste repositório o modelo de issue `conectar-repo.yml` (endereço, plataformas, stack, publica em produção) e o rótulo `conectar-repo`; verificar o formulário renderizado no GitHub
 
 ## 3. Definição dos agentes
 
