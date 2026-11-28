@@ -73,5 +73,41 @@ class ModelosDeIssueTest(unittest.TestCase):
                     self.assertIn("required: true", bloco)
 
 
+class CiDoModeloTest(unittest.TestCase):
+    """Sem PyYAML: confere a estrutura que as specs exigem do ci.yml do modelo."""
+
+    def setUp(self):
+        self.ci = (MODELO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+
+    def test_arquivos_do_modelo(self):
+        for arquivo in ("AGENTS.md", "config/cobertura-exclusoes.txt", "scripts/resumo-cobertura.py", "scripts/cobertura-ios.py"):
+            with self.subTest(arquivo=arquivo):
+                self.assertTrue((MODELO / arquivo).is_file())
+
+    def test_quatro_jobs_por_caminho(self):
+        for job in ("android", "ios", "web", "backend"):
+            with self.subTest(job=job):
+                self.assertRegex(self.ci, rf"(?m)^  {job}:$")
+                self.assertIn(f"needs.mudancas.outputs.{job if job != 'android' else 'kotlin'} == 'true'", self.ci)
+
+    def test_ios_em_macos_e_postgres_no_backend(self):
+        self.assertIn("runs-on: macos-latest", self.ci)
+        self.assertRegex(self.ci, r"image: postgres:\d+")
+
+    def test_sem_segredos_nem_producao_no_ci(self):
+        self.assertNotIn("secrets.", self.ci)
+        self.assertNotIn("environment:", self.ci)
+        self.assertIn("contents: read", self.ci)
+
+    def test_job_final_exigido_pela_main(self):
+        # Nome usado como check exigido no ruleset (docs/novo-projeto.md, passo 2).
+        self.assertIn("name: CI concluído", self.ci)
+        self.assertIn("needs: [mudancas, android, ios, web, backend]", self.ci)
+
+    def test_exclusoes_do_modelo_vazias(self):
+        linhas = (MODELO / "config" / "cobertura-exclusoes.txt").read_text(encoding="utf-8").splitlines()
+        self.assertEqual([l for l in linhas if l.strip() and not l.startswith("#")], [])
+
+
 if __name__ == "__main__":
     unittest.main()

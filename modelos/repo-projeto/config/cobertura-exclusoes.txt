@@ -1,0 +1,7 @@
+# Exclusões da medição de cobertura unitária (design D6, spec validacao-ci).
+# Só código gerado, previews/composições de interface sem lógica e pontos de entrada sem lógica.
+# Cada exclusão precisa de justificativa aprovada pelo Arquiteto.
+# Formato: modulo | pacote, classe ou arquivo | padrão | justificativa
+# Módulos: shared, androidApp, server (Kover, tipo pacote ou classe), iosApp e web (tipo arquivo).
+# Exemplo (ver o piloto marciocobo/openbot-piloto):
+# androidApp | classe  | br.exemplo.app.android.MainActivity*   | Ponto de entrada sem lógica: só chama a tela do shared.
