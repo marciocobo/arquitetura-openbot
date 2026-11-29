@@ -91,3 +91,29 @@ estado:em-andamento → Preparar (Orquestrador) → roteador por área (6 condi�
 | Nota menor, correção e 10 | — | **Pendente**: decisão do dono do time de verificar na tarefa #5 (shared + capturas Android e iOS), depois do `Despachante` e do QA pós-merge |
 
 Iniciei as tarefas à mão (troca de `estado:na-fila` por `estado:em-andamento` pelo dono do time), porque o `Despachante` ainda não existe.
+
+## D. Despachante (tarefa 6.5)
+
+Arquivo: [`fluxos/d-despachante.openbot-workflow.json`](../fluxos/d-despachante.openbot-workflow.json) (4 etapas). Importado e ativo em 29/11/2026.
+
+```
+estado:na-fila | pr-aberto | bloqueado | concluido adicionado → Despachar a fila (Orquestrador)
+bug | fix adicionado (autor humano) → Triagem de bug ou fix (Orquestrador) → estado:na-fila → (despacho)
+```
+
+- **Despacho**: o evento só avisa que a fila pode ter mudado; a etapa decide pelo estado atual no GitHub. Lê `limite_paralelo` e os projetos de `projetos/registro.yaml`, conta as tarefas em `estado:em-andamento` (sem as specs), libera as tarefas em `estado:aguardando-dependencia` com todas as dependências concluídas, e preenche as vagas: `prioridade:alta` antes de normal, rodízio entre projetos (no máximo metade das vagas para um projeto quando outro tem tarefa pronta) e a mais antiga primeiro. Reconta antes de marcar e depois de marcar (devolve a mais recente se passou do limite). A marcação `estado:em-andamento` dispara o fluxo `C`.
+- **Liberação da vaga**: acontece quando uma tarefa vai para `pr-aberto`, `bloqueado` ou `concluido`, porque esses rótulos disparam o despacho de novo.
+- **Triagem de `bug`/`fix`**: confere o autor (MODO VERIFICAR-AUTOR), pede o que falta (`estado:aguardando-usuario`), escolhe a área e marca `estado:na-fila`. Só aceita `prioridade:alta` posta por responsável.
+- Sem filtro de bot no gatilho de estado, porque os próprios fluxos mudam esses rótulos. Ainda não tem o gatilho agendado de varredura (tarefa 6.5.1).
+
+### Verificação no piloto, 29/11/2026
+
+Com o fluxo `C` pausado (para as tarefas não serem implementadas), abri em sequência quatro tarefas prontas, `fix` de web em `estado:na-fila`: #10, #11 e #13 normais e #12 alta, e um `bug` sem triagem (#14).
+
+| Momento | Em andamento | Na fila | Observação |
+|---|---|---|---|
+| Depois das cinco issues | #12 ("vaga 1 de 2"), #10 ("vaga 2 de 2") | #11, #13, #14 | A alta entrou primeiro; depois a normal mais antiga. Nunca houve mais de duas |
+| #14 triada | — | #14 com `area:web` | Triagem confirmou passos, esperado e obtido |
+| #12 para `pr-aberto` (à mão) | #10, #11 ("vaga 2 de 2") | #13, #14 | Vaga liberada; entrou a normal mais antiga |
+
+As issues de teste foram fechadas como "não planejadas" e o fluxo `C` foi retomado. A liberação por dependência será vista quando a #4 for concluída (QA pós-merge, 6.6), liberando a #5 e a #6.
