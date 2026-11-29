@@ -43,7 +43,7 @@ Todos os agentes MUST alterar projetos somente por Git, em branch própria da ta
 - **THEN** ele não envia e entrega o trabalho pela branch da tarefa
 
 ### Requirement: Contrato de saída estruturado
-Cada agente SHALL encerrar cada etapa com uma resposta estruturada contendo pelo menos: situação (`concluido`, `reprovado` ou `bloqueado`), repositório, branch, commit e resumo; o `QA` SHALL informar também a nota de 0 a 10 do ciclo, o resultado da comparação com a especificação, dos testes visuais e dos regressivos, o que foi executado e o que ficou sem teste.
+Cada agente SHALL encerrar cada etapa com uma resposta estruturada contendo pelo menos: situação (`concluido`, `reprovado` ou `bloqueado`), repositório, branch, commit e resumo; o `QA` SHALL informar também a nota de 0 a 10 do ciclo, quantas notas 10 seguidas o commit já tem, o resultado da comparação com a especificação, dos testes visuais e dos regressivos, o que foi executado e o que ficou sem teste.
 
 #### Scenario: Etapa sem commit
 - **WHEN** um especialista termina sem produzir commit

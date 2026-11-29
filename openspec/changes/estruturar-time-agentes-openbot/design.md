@@ -47,7 +47,7 @@ Especificação, plano, tarefas, estado (rótulos `estado:*`), dependências e h
 |---|---|---|
 | `A. Spec → Plano` | issue com rótulo `spec` | triagem, consulta `Arquiteto`/`UX`, comenta o plano, `estado:aguardando-aprovacao` |
 | `B. Plano aprovado → Tarefas` | rótulo `plano-aprovado` | cria as issues filhas com tipo, área, dependências e critérios de aceite; põe na fila |
-| `C. Entrega` | rótulo `estado:em-andamento` em uma tarefa | especialista ⇄ `QA` (ciclos com nota até chegar a 10, ver D12) → revisão do `Arquiteto` quando aplicável → PR |
+| `C. Entrega` | rótulo `estado:em-andamento` em uma tarefa | especialista ⇄ `QA` (ciclos com nota até três 10 seguidos no mesmo commit, ver D12) → revisão do `Arquiteto` quando aplicável → PR |
 | `D. Despachante` | tarefa mudou para `pr-aberto`, `bloqueado` ou `concluido`, plano aprovado, issue `bug`/`fix` aberta, ou varredura agendada a cada 15 minutos | libera dependências e, se houver vaga livre (abaixo do `limite_paralelo`), escolhe a próxima da fila e a marca `estado:em-andamento` |
 | `E. Merge → QA pós-merge` | `pr.merged` na `main` | generaliza o Fluxo 2 atual para todos os projetos cadastrados |
 | `F. Conectar repositório` | issue `conectar-repo` neste repositório | diagnóstico, PR de cadastro, spec de adaptação e ativação (D13) |
@@ -174,7 +174,7 @@ Papéis, no `registro.yaml`, por conta do GitHub:
 - *Alternativas*: times do GitHub (`@org/time`) em vez de listas no registro (mais simples para organizações, mas os repositórios de hoje são pessoais); aprovação por comentário `/aprovar` em vez de rótulo (mais fácil de auditar o autor, mas menos visível na lista de issues; pode ser somado depois).
 
 ### D12. Ciclo de validação do QA com nota 0–10
-Decisão do usuário: cada ciclo de QA tem quatro verificações e termina numa nota; só a nota 10 segue para o PR.
+Decisão do usuário: cada ciclo de QA tem quatro verificações e termina numa nota; só três ciclos seguidos com nota 10 sobre o mesmo commit seguem para o PR.
 
 | Verificação | Como | Evidência |
 |---|---|---|
@@ -186,9 +186,10 @@ Decisão do usuário: cada ciclo de QA tem quatro verificações e termina numa 
 - **Capturas de tela** (sem emulador no container): Android com Roborazzi (Compose, roda na JVM do Ubuntu), iOS com `swift-snapshot-testing` no runner macOS, web com Playwright. As referências da `main` ficam versionadas no repositório do projeto; a tarefa que muda uma tela de propósito atualiza a referência e o `QA` confere a mudança.
 - O `QA` vê as imagens pelo modelo (o Claude lê imagens) para comparar com a especificação do `UX`; a diferença de pixels do CI aponta onde olhar.
 - **Nota**: inteira, de 0 a 10. 10 = nenhum problema em nenhuma verificação. Qualquer problema, mesmo cosmético, tira a nota de 10, e o relatório lista cada um com o esperado, o obtido e os passos. Regra indicativa para a nota abaixo de 10 (só para mostrar a distância até o fim; a decisão é sempre "10 ou volta"): critério de aceite não atendido ou regressão funcional ≤ 5; CI vermelho ou cobertura < 90% ≤ 6; só problemas visuais ou de texto 7–9.
+- **Três 10 seguidos** (decisão do usuário, 29/11/2026): depois do primeiro 10, o `QA` repete o ciclo completo (as quatro verificações) sobre o mesmo commit até somar três 10 seguidos. Qualquer nota menor zera a contagem e a tarefa volta ao especialista; um commit novo também recomeça a contagem. Custo: cerca de três vezes o tempo de QA por tarefa aprovada.
 - **Sem limite fixo de ciclos**, como pedido. Proteção: três ciclos seguidos sem a nota subir → `bloqueado` e aviso ao usuário com o histórico (spec `ciclo-entrega-tarefas`). O tempo limite de cada etapa continua valendo.
 - O histórico de ciclos (nota, commit, relatório) é comentado na issue da tarefa e resumido no PR.
-- O QA pós-merge (fluxo `E`) usa o mesmo ciclo e a mesma nota sobre a `main`.
+- O QA pós-merge (fluxo `E`) usa o mesmo ciclo, a mesma nota e os mesmos três 10 seguidos sobre a **ponta atual da `main` que contém o merge** (o commit de merge sozinho pode ter o CI cancelado por um merge seguinte ou mudanças já revertidas, e o app não reexecuta CI). A repetição pedida por comentário de um responsável numa tarefa bloqueada também valida a ponta atual.
 - *Alternativas*: aprovar com nota ≥ 8 (mais rápido, mas deixa problemas conhecidos entrarem na `main`; contrária à decisão do usuário); limite fixo de três voltas (versão anterior do plano; trocada pela proteção de nota estagnada).
 
 ## Risks / Trade-offs
@@ -203,6 +204,7 @@ Decisão do usuário: cada ciclo de QA tem quatro verificações e termina numa 
 - [Memória e CPU do container (3 CPUs, 6 GiB de 6 vCPUs e 17 GiB da VPS, que também atende outros projetos)] → medido em 1.4: um agente trabalhando leva o container de 783 MiB a cerca de 2 GiB, então 2 tarefas mais `QA` e `Orquestrador` devem ficar em 3 a 4 GiB; limite de 2 tarefas e builds pesados no CI; medir com `docker stats` no piloto; aumentar os limites do `compose.yaml` só com confirmação do usuário e depois de medir o uso dos outros projetos.
 - [Custo de tokens com `opus` e de minutos macOS no Actions] → `opus` só no planejamento e na revisão; CI iOS só quando arquivos iOS ou `shared` mudarem; cache de Gradle e SPM.
 - [Ciclo especialista ⇄ QA sem fim, porque só a nota 10 passa] → bloqueio quando a nota não sobe em três ciclos seguidos (spec `ciclo-entrega-tarefas`) e tempo limite por etapa (spec `fila-execucao`); medir no piloto o número médio de ciclos e o custo por tarefa.
+- [Três 10 seguidos triplicam o tempo e o custo do QA por tarefa aprovada] → medir no piloto; o ganho esperado é pegar problemas intermitentes que um único ciclo deixaria passar.
 - [QA muito rígido ou inconsistente, tirando ponto por gosto pessoal] → o QA só pode apontar problemas contra a especificação, a especificação de telas do `UX`, a `main` ou o CI; observações sem base nesses quatro vão como sugestão, sem tirar nota.
 - [Capturas de tela instáveis (fontes, animações, datas) geram diferenças falsas] → fixar fontes, desligar animações, congelar data/hora e dados fictícios nos testes de captura; tolerância pequena de diferença de pixels configurada por projeto.
 - [Minutos de macOS para capturas de iOS] → capturas de iOS só quando `iosApp/` ou `shared/` mudarem.

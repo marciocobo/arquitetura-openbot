@@ -66,17 +66,18 @@ Mesmos repositórios vigiados do fluxo `A`.
 
 ## C. Entrega (tarefa 6.3)
 
-Arquivo: [`fluxos/c-entrega.openbot-workflow.json`](../fluxos/c-entrega.openbot-workflow.json) (30 etapas). Importado e ativo em 28/11/2026.
+Arquivo: [`fluxos/c-entrega.openbot-workflow.json`](../fluxos/c-entrega.openbot-workflow.json) (31 etapas). Importado em 28/11/2026; versão com os três 10 seguidos ativa desde 29/11/2026.
 
 ```
 estado:em-andamento → Preparar (Orquestrador) → roteador por área (6 condições)
   → especialista da área (UX, Android, iOS, Web, Backend/Dados ou Arquiteto) → entregou?
-  → Ciclo de QA (nota 0–10) → nota 10? → revisão do Arquiteto (se API, dados, dependências ou módulos) → Abrir o PR
+  → Ciclo de QA (nota 0–10) → nota 10? → três 10 seguidos no mesmo commit? (não: novo Ciclo de QA) → revisão do Arquiteto (se API, dados, dependências ou módulos) → Abrir o PR
                             ↘ não: bloqueado ou 3 ciclos sem subir? → Bloquear a tarefa
                                    ↘ não: volta ao roteador → mesmo especialista, com o relatório
 ```
 
 - **Gatilho**: rótulo `estado:em-andamento` adicionado (sem filtro de bot, porque quem marca é o `Despachante`). A etapa `Preparar` ignora specs (o fluxo `B` também põe `estado:em-andamento` nelas), tarefas sem área, tarefas com PR aberto e quem não é bot nem responsável; com dependência pendente, devolve para `estado:aguardando-dependencia`.
+- **Três 10 seguidos** (decisão do dono do time, 29/11/2026): depois de um 10, o fluxo volta ao QA sobre o mesmo commit (condição `qa_confirmado = sim`). Nota menor zera a contagem e a tarefa volta ao especialista. Cada comentário mostra "10 seguidos: k de 3".
 - **Histórico na issue**: "Entrega iniciada", "Entrega para o QA" (branch, commit, CI), "Ciclo de QA <n>" (nota, commit, tabela das quatro verificações), "Revisão do Arquiteto". O rótulo não muda a cada ciclo (D3).
 - **Campos**: cada especialista tem o próprio prefixo (`ux_`, `an_`, `io_`, `we_`, `bd_`, `aq_`). O OpenBot recusa o mesmo campo vindo de duas etapas que podem rodar na mesma execução ("repeated") e escolha com uma opção só. O QA e o especialista leem repositório, issue, branch e commit do texto da etapa anterior e dos comentários da issue, sem `{{}}`.
 - **Volta do ciclo**: o roteador testa `in_area`, `qa_area` ou `rv_area` (todos opcionais), porque depois do laço a etapa mais próxima com resposta é o QA ou o Arquiteto, não o `Preparar`.
@@ -117,3 +118,39 @@ Com o fluxo `C` pausado (para as tarefas não serem implementadas), abri em sequ
 | #12 para `pr-aberto` (à mão) | #10, #11 ("vaga 2 de 2") | #13, #14 | Vaga liberada; entrou a normal mais antiga |
 
 As issues de teste foram fechadas como "não planejadas" e o fluxo `C` foi retomado. A liberação por dependência será vista quando a #4 for concluída (QA pós-merge, 6.6), liberando a #5 e a #6.
+
+## E. Merge → QA pós-merge (tarefa 6.6)
+
+Arquivo: [`fluxos/e-merge-qa-pos-merge.openbot-workflow.json`](../fluxos/e-merge-qa-pos-merge.openbot-workflow.json) (17 etapas). Ativo desde 29/11/2026; generaliza o fluxo `2. Merge na main → QA → rollback` (que continua ligado só ao `hub`).
+
+```
+PR mesclado na main ─┐
+comentário "repetir QA pós-merge" numa tarefa em estado:bloqueado (responsável) ─┤
+                     └→ Preparar (Orquestrador) → QA pós-merge (nota 0–10) → 10? → três 10 seguidos? (não: novo ciclo) → Concluir a tarefa
+                                                       ↘ não: reprovado por causa do PR e PR normal? → Preparar o rollback → QA do rollback ⇄ correção
+                                                              → Abrir o PR "ROLLBACK:" (merge de um responsável)
+                                                       ↘ senão (bloqueado, falha anterior, rollback reprovado): Avisar os responsáveis (estado:bloqueado)
+```
+
+- **O que o QA valida**: a ponta atual da `main` que contém o commit de merge, com as quatro verificações e três 10 seguidos. O commit de merge isolado não serve: o CI dele pode ter sido cancelado por um merge seguinte, e mudanças já revertidas não contam. O app não tem permissão para reexecutar CI.
+- **Conclusão**: tarefa em `estado:concluido` e fechada; resumo da especificação atualizado. A mudança para `concluido` dispara o `Despachante`, que libera as dependentes.
+- **Rollback**: `git revert` só do commit do PR numa branch `rollback/<pr>-...`, QA do rollback, PR "ROLLBACK:" e tarefa em `estado:bloqueado`. O merge de um rollback é validado de novo, sem rollback de rollback.
+- **Repetir**: um responsável comenta "repetir QA pós-merge" na tarefa bloqueada (por exemplo, depois de corrigir a causa).
+- **Projeto que publica em produção**: o QA só testa em ambiente de teste ou somente leitura.
+
+### Verificação no piloto, 29/11/2026
+
+| Caso | Resultado |
+|---|---|
+| Falha provocada: [#15](https://github.com/marciocobo/openbot-piloto/issues/15) / PR #16 (glossário com "unidade" errada de propósito) | QA pós-merge 5/10 por causa do PR; rollback preparado e aprovado pelo QA do rollback; [PR #18 "ROLLBACK:"](https://github.com/marciocobo/openbot-piloto/pull/18) com menção; tarefa `bloqueado` |
+| Merge do rollback #18 | Validado como rollback: nota 9 por uma divergência anterior (`docs/telas/itens.md` × #8), **sem rollback de rollback**, responsáveis avisados |
+| Falha que não é do PR (#4, #8, #19) | `bloqueado` com motivo e menção, sem rollback |
+| Caminho feliz completo: [#20](https://github.com/marciocobo/openbot-piloto/issues/20) (`fix` de UX aberto pelo dono do time) | Triagem → fila → despacho → entrega → QA 10 → PR #21 → merge → QA pós-merge 10 → concluída e fechada |
+| Repetição pedida em [#4](https://github.com/marciocobo/openbot-piloto/issues/4) e [#8](https://github.com/marciocobo/openbot-piloto/issues/8) | Ponta da `main` validada com 10 seguidos 1, 2 e 3 de 3; ambas concluídas |
+| Liberação de dependência (pendente da 6.5) | Com a #4 concluída, o `Despachante` passou #5 e #6 para a fila e despachou as duas ("vaga 1 de 2", "vaga 2 de 2") |
+
+Problemas encontrados e corrigidos durante a verificação:
+
+- **CI da `main` cancelado por um merge seguinte** (`cancel-in-progress: true` no grupo da branch): o iOS do commit do PR #7 ficou sem resultado. Correção no piloto (PR #17) e no modelo: a `main` não cancela execuções.
+- **Squash levando `[gravar-referencias]` para a `main`**: o CI da `main` gravou capturas em vez de comparar. Correção no piloto (PR #19) e no modelo: a `main` sempre compara.
+- **Repetição do QA sem nota**: o QA validava o commit de merge antigo (CI cancelado e glossário já revertido) e numa execução respondeu sem os campos, e o OpenBot encerrou a execução. Correção: o QA valida a ponta atual da `main`; tarefas presas em `estado:qa` por uma execução encerrada voltam para `estado:bloqueado` à mão antes de pedir a repetição.
