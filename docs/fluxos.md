@@ -63,3 +63,31 @@ Mesmos repositórios vigiados do fluxo `A`.
 
   Cada filha traz os critérios de aceite numerados e o fora de escopo do plano; a spec #2 foi para `estado:em-andamento` com o comentário de resumo (tabela com estado, dependências, PR e nota do QA). Nenhuma branch foi criada: iniciar as tarefas é do `Despachante` (6.5).
 - Fica para a 6.9.1: `plano-aprovado` adicionado por quem não é responsável (precisa das contas de teste).
+
+## C. Entrega (tarefa 6.3)
+
+Arquivo: [`fluxos/c-entrega.openbot-workflow.json`](../fluxos/c-entrega.openbot-workflow.json) (30 etapas). Importado e ativo em 28/11/2026.
+
+```
+estado:em-andamento → Preparar (Orquestrador) → roteador por área (6 condições)
+  → especialista da área (UX, Android, iOS, Web, Backend/Dados ou Arquiteto) → entregou?
+  → Ciclo de QA (nota 0–10) → nota 10? → revisão do Arquiteto (se API, dados, dependências ou módulos) → Abrir o PR
+                            ↘ não: bloqueado ou 3 ciclos sem subir? → Bloquear a tarefa
+                                   ↘ não: volta ao roteador → mesmo especialista, com o relatório
+```
+
+- **Gatilho**: rótulo `estado:em-andamento` adicionado (sem filtro de bot, porque quem marca é o `Despachante`). A etapa `Preparar` ignora specs (o fluxo `B` também põe `estado:em-andamento` nelas), tarefas sem área, tarefas com PR aberto e quem não é bot nem responsável; com dependência pendente, devolve para `estado:aguardando-dependencia`.
+- **Histórico na issue**: "Entrega iniciada", "Entrega para o QA" (branch, commit, CI), "Ciclo de QA <n>" (nota, commit, tabela das quatro verificações), "Revisão do Arquiteto". O rótulo não muda a cada ciclo (D3).
+- **Campos**: cada especialista tem o próprio prefixo (`ux_`, `an_`, `io_`, `we_`, `bd_`, `aq_`). O OpenBot recusa o mesmo campo vindo de duas etapas que podem rodar na mesma execução ("repeated") e escolha com uma opção só. O QA e o especialista leem repositório, issue, branch e commit do texto da etapa anterior e dos comentários da issue, sem `{{}}`.
+- **Volta do ciclo**: o roteador testa `in_area`, `qa_area` ou `rv_area` (todos opcionais), porque depois do laço a etapa mais próxima com resposta é o QA ou o Arquiteto, não o `Preparar`.
+- **Tempo limite por etapa**: o OpenBot 0.79 não tem tempo limite em etapa de agente (procurado no código; só integrações de mídia têm prazo). O limite fica escrito na tarefa de cada etapa (especialista 90 min, QA 60, revisão 30, PR e bloqueio 15) e a varredura do `Despachante` (6.5.1) recupera tarefas paradas.
+
+### Verificação no piloto, 29/11/2026
+
+| Caso | Tarefa | Resultado |
+|---|---|---|
+| Nota 10 no primeiro ciclo | [#4](https://github.com/marciocobo/openbot-piloto/issues/4) (UX, só documentação) | Entrega em `agente/4-especificar-linha-total`, CI verde, **Ciclo de QA 1: 10/10** com os 7 critérios e evidência; [PR #7](https://github.com/marciocobo/openbot-piloto/pull/7) com `Closes #4`, nota, histórico, CI e pendências; `estado:pr-aberto`; resumo da spec #2 atualizado |
+| Nota 10 no primeiro ciclo | [#8](https://github.com/marciocobo/openbot-piloto/issues/8) (`fix` de web avulso) | Correção, regravação da captura `itens-erro` pelo CI (`[gravar-referencias]`) e versionamento só dela; **Ciclo de QA 1: 10/10**; [PR #9](https://github.com/marciocobo/openbot-piloto/pull/9) |
+| Nota menor, correção e 10 | — | **Pendente**: decisão do dono do time de verificar na tarefa #5 (shared + capturas Android e iOS), depois do `Despachante` e do QA pós-merge |
+
+Iniciei as tarefas à mão (troca de `estado:na-fila` por `estado:em-andamento` pelo dono do time), porque o `Despachante` ainda não existe.
