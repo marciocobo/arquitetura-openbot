@@ -95,7 +95,7 @@ Iniciei as tarefas à mão (troca de `estado:na-fila` por `estado:em-andamento` 
 
 ## D. Despachante (tarefa 6.5)
 
-Arquivo: [`fluxos/d-despachante.openbot-workflow.json`](../fluxos/d-despachante.openbot-workflow.json) (4 etapas). Importado e ativo em 29/11/2026.
+Arquivo: [`fluxos/d-despachante.openbot-workflow.json`](../fluxos/d-despachante.openbot-workflow.json) (6 etapas com a varredura). Importado e ativo em 29/11/2026.
 
 ```
 estado:na-fila | pr-aberto | bloqueado | concluido adicionado → Despachar a fila (Orquestrador)
@@ -105,7 +105,13 @@ bug | fix adicionado (autor humano) → Triagem de bug ou fix (Orquestrador) →
 - **Despacho**: o evento só avisa que a fila pode ter mudado; a etapa decide pelo estado atual no GitHub. Lê `limite_paralelo` e os projetos de `projetos/registro.yaml`, conta as tarefas em `estado:em-andamento` (sem as specs), libera as tarefas em `estado:aguardando-dependencia` com todas as dependências concluídas, e preenche as vagas: `prioridade:alta` antes de normal, rodízio entre projetos (no máximo metade das vagas para um projeto quando outro tem tarefa pronta) e a mais antiga primeiro. Reconta antes de marcar e depois de marcar (devolve a mais recente se passou do limite). A marcação `estado:em-andamento` dispara o fluxo `C`.
 - **Liberação da vaga**: acontece quando uma tarefa vai para `pr-aberto`, `bloqueado` ou `concluido`, porque esses rótulos disparam o despacho de novo.
 - **Triagem de `bug`/`fix`**: confere o autor (MODO VERIFICAR-AUTOR), pede o que falta (`estado:aguardando-usuario`), escolhe a área e marca `estado:na-fila`. Só aceita `prioridade:alta` posta por responsável.
-- Sem filtro de bot no gatilho de estado, porque os próprios fluxos mudam esses rótulos. Ainda não tem o gatilho agendado de varredura (tarefa 6.5.1).
+- Sem filtro de bot no gatilho de estado, porque os próprios fluxos mudam esses rótulos.
+- **Varredura a cada 15 minutos** (tarefa 6.5.1, 6 etapas desde 29/11/2026): gatilho agendado (`*/15 * * * *`, fuso de São Paulo) e a etapa `Varredura` do `Orquestrador`, que só lê as execuções dos fluxos (`list_workflows`, `read_workflow_runs`; nunca edita, apaga nem dispara fluxos) e cuida de:
+  1. tarefa em `estado:em-andamento` sem execução do fluxo `C` e sem atividade há mais de 15 minutos: na primeira vez comenta "Varredura: tarefa retomada" e troca o rótulo para `estado:na-fila` e de volta (dispara o `C`); na segunda, `estado:bloqueado` com menção;
+  2. tarefa presa em `estado:qa` sem execução do fluxo `E`: `estado:bloqueado` e pedido para um responsável comentar "repetir QA pós-merge";
+  3. CI da `main` com falha de infraestrutura na primeira tentativa: **avisa** no PR de origem, mencionando os responsáveis, para "Re-run failed jobs". O app `OpenBotGit` é da nightly-labs, com `actions: read` fixo: nenhum agente consegue reexecutar CI;
+  4. PR de tarefa esperando merge há mais de 4 horas: lembrete, no máximo um a cada 4 horas.
+- Limite respeitado: no máximo 2 trocas de rótulo de estado por issue em 10 minutos (o `chain` do OpenBot descarta a 4ª execução disparada pelo bot na mesma issue em 10 minutos).
 
 ### Verificação no piloto, 29/11/2026
 
@@ -118,6 +124,10 @@ Com o fluxo `C` pausado (para as tarefas não serem implementadas), abri em sequ
 | #12 para `pr-aberto` (à mão) | #10, #11 ("vaga 2 de 2") | #13, #14 | Vaga liberada; entrou a normal mais antiga |
 
 As issues de teste foram fechadas como "não planejadas" e o fluxo `C` foi retomado. A liberação por dependência será vista quando a #4 for concluída (QA pós-merge, 6.6), liberando a #5 e a #6.
+
+#### Varredura (tarefa 6.5.1), 29/11/2026
+
+Evento descartado provocado: fluxo `C` pausado, tarefa [#26](https://github.com/marciocobo/openbot-piloto/issues/26) criada em `estado:na-fila`, despachada às 20:40 UTC ("vaga 1 de 2") com o `C` pausado, e o `C` retomado em seguida. Às 21:00 a varredura comentou "Varredura: tarefa retomada" (último passo visto, nenhuma execução do `C`, nenhuma branch nem CI), trocou `em-andamento → na-fila → em-andamento` e às 21:01 o `C` iniciou a entrega. Foram 2 trocas de estado pelo bot na issue nos 10 minutos (o despacho das 20:40 ficou fora da janela), dentro do limite.
 
 ## E. Merge → QA pós-merge (tarefa 6.6)
 
