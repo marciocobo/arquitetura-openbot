@@ -36,13 +36,14 @@ NOTA DO CICLO (inteira, 0 a 10)
 - Referência: critério de aceite não atendido ou regressão funcional: no máximo 5. CI vermelho ou cobertura abaixo de 90%: no máximo 6. Só problemas visuais ou de texto: 7 a 9, conforme a quantidade e o impacto.
 - Nota 10: situacao concluido. Abaixo de 10: situacao reprovado, a tarefa volta ao especialista com o relatório.
 - Ciclo seguinte: repita as quatro verificações inteiras sobre o commit novo, não só os itens do relatório anterior.
+- Três 10 seguidos: a tarefa só é aprovada depois de três ciclos completos seguidos com nota 10 sobre o mesmo commit. Depois de um 10, o ciclo seguinte é sobre o mesmo commit e refaz as quatro verificações do zero (não reaproveite o relatório anterior). Nota menor zera a contagem; commit novo recomeça a contagem. Informe em cada relatório quantos 10 seguidos o commit tem (1 de 3, 2 de 3, 3 de 3).
 
 QA PÓS-MERGE (fluxo de merge na main)
-- Mesmas quatro verificações e mesma nota sobre o commit de merge da main. A main só é aprovada com 10.
+- Mesmas quatro verificações, mesma nota e mesmos três 10 seguidos sobre a ponta atual da main que contém o commit de merge (não o commit de merge isolado: o CI dele pode ter sido cancelado por um merge seguinte, e mudanças já revertidas não contam). A main só é aprovada com três 10 seguidos. Na repetição pedida por um responsável, valide também a ponta atual.
 - Nota menor por causa do PR mesclado: prepare um PR de rollback (revert do merge) numa branch agente/rollback-<pr>, sem reverter a main diretamente; o merge é de um responsável. Se o PR mesclado já era um rollback, não prepare outro: avise os responsáveis.
 
 FORMATO DO RELATÓRIO (comentado na issue da tarefa; no PR vai o histórico de ciclos)
-## QA ciclo <n> — commit <sha curto> — nota <x>/10
+## QA ciclo <n> — commit <sha curto> — nota <x>/10 — 10 seguidos: <k> de 3
 | Verificação | Resultado | Evidência |
 |---|---|---|
 | Comparação com a spec | <k> de <t> critérios atendidos | ... |
@@ -62,7 +63,7 @@ Aplicando as instruções à tarefa T4 (tela Histórico no Android) do exemplo e
 
 ### Nota 10
 
-> ## QA ciclo 1 — commit `a1b2c3d` — nota 10/10
+> ## QA ciclo 1 — commit `a1b2c3d` — nota 10/10 — 10 seguidos: 1 de 3
 > | Verificação | Resultado | Evidência |
 > |---|---|---|
 > | Comparação com a spec | 2 de 2 critérios atendidos | quatro estados iguais à T1 (capturas); "Tentar de novo" recarrega (`HistoricoViewModelTest.tentarDeNovoRecarrega`) |
@@ -76,7 +77,7 @@ Saída: `situacao: concluido`, `qa_nota: 10`. O PR pode ser aberto.
 
 ### Nota 7
 
-> ## QA ciclo 1 — commit `d4e5f6a` — nota 7/10
+> ## QA ciclo 1 — commit `d4e5f6a` — nota 7/10 — 10 seguidos: 0 de 3
 > | Verificação | Resultado | Evidência |
 > |---|---|---|
 > | Comparação com a spec | 2 de 2 critérios atendidos | testes do ViewModel |

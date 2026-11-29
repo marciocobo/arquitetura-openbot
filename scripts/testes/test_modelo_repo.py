@@ -94,6 +94,14 @@ class CiDoModeloTest(unittest.TestCase):
         self.assertIn("runs-on: macos-latest", self.ci)
         self.assertRegex(self.ci, r"image: postgres:\d+")
 
+    def test_main_nao_cancela_execucao_anterior(self):
+        # Merges seguidos não podem cancelar o CI do commit anterior da main (QA pós-merge).
+        self.assertIn("cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}", self.ci)
+
+    def test_main_nunca_grava_referencias(self):
+        # O squash pode levar "[gravar-referencias]" para a main; lá o CI sempre compara.
+        self.assertIn("GRAVAR: ${{ github.ref != 'refs/heads/main' && contains(", self.ci)
+
     def test_sem_segredos_nem_producao_no_ci(self):
         self.assertNotIn("secrets.", self.ci)
         self.assertNotIn("environment:", self.ci)

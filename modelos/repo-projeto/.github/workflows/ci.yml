@@ -11,13 +11,16 @@ on:
 permissions:
   contents: read
 
+# Na main cada merge precisa do próprio resultado (o QA pós-merge valida o commit de merge):
+# só as outras branches cancelam a execução anterior.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   GRADLE_VERSION: "8.13"
-  GRAVAR: ${{ contains(github.event.head_commit.message, '[gravar-referencias]') }}
+  # Nunca na main: a mensagem do squash copia a dos commits da branch, e a main precisa comparar.
+  GRAVAR: ${{ github.ref != 'refs/heads/main' && contains(github.event.head_commit.message, '[gravar-referencias]') }}
 
 jobs:
   mudancas:

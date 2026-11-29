@@ -73,7 +73,7 @@ Ao final de cada ciclo, o `QA` SHALL atribuir uma nota inteira de 0 a 10 e lista
 - **THEN** o ciclo fica sem nota, a situação é `bloqueado` e o motivo é informado
 
 ### Requirement: Devolução até a nota 10
-Quando a nota for menor que 10, a tarefa SHALL voltar ao especialista com o relatório do ciclo e, depois da correção, SHALL passar por um novo ciclo completo de validação, repetindo até a nota 10, sem limite fixo de ciclos.
+Quando a nota for menor que 10, a tarefa SHALL voltar ao especialista com o relatório do ciclo e, depois da correção, SHALL passar por um novo ciclo completo de validação, repetindo até a aprovação (três notas 10 seguidas, ver "Aprovação com três notas 10"), sem limite fixo de ciclos.
 
 #### Scenario: Correção e novo ciclo
 - **WHEN** o `QA` dá nota 7 e o especialista entrega a correção
@@ -83,6 +83,21 @@ Quando a nota for menor que 10, a tarefa SHALL voltar ao especialista com o rela
 - **WHEN** uma tarefa passa por vários ciclos
 - **THEN** a issue da tarefa mostra a nota, o commit e o relatório de cada ciclo, em ordem
 
+### Requirement: Aprovação com três notas 10
+O sistema SHALL considerar a tarefa aprovada pelo `QA` somente depois de três ciclos completos seguidos com nota 10 sobre o mesmo commit; uma nota menor que 10 MUST zerar a contagem, e um commit novo MUST recomeçá-la.
+
+#### Scenario: Três 10 seguidos
+- **WHEN** três ciclos seguidos sobre o mesmo commit terminam com nota 10
+- **THEN** a tarefa é aprovada pelo `QA` e segue para a revisão do `Arquiteto`, quando aplicável, ou para o PR
+
+#### Scenario: 10, 10 e 9
+- **WHEN** os dois primeiros ciclos sobre um commit dão 10 e o terceiro dá 9
+- **THEN** a contagem é zerada e a tarefa volta ao especialista com o relatório do terceiro ciclo
+
+#### Scenario: Commit novo
+- **WHEN** o especialista entrega um commit novo depois de ciclos com nota 10 sobre o commit anterior
+- **THEN** a contagem recomeça do zero no commit novo
+
 ### Requirement: Ciclo sem progresso
 O sistema SHALL avisar os responsáveis do projeto e marcar a tarefa como `bloqueado` quando a nota não aumentar em três ciclos seguidos.
 
@@ -91,11 +106,15 @@ O sistema SHALL avisar os responsáveis do projeto e marcar a tarefa como `bloqu
 - **THEN** a tarefa vai para `estado:bloqueado` e os responsáveis recebem o histórico de notas e relatórios para decidir
 
 ### Requirement: PR e merge por um responsável
-Somente depois da nota 10 do `QA`, o sistema SHALL abrir um PR da branch da tarefa para a `main`, vinculado à issue, com resumo, nota, histórico de ciclos, capturas de tela e pendências, mencionando os responsáveis; o merge MUST ser feito somente por um responsável, conforme a spec `pessoas-permissoes`.
+Somente depois da aprovação do `QA` (três ciclos seguidos com nota 10 sobre o mesmo commit), o sistema SHALL abrir um PR da branch da tarefa para a `main`, vinculado à issue, com resumo, nota, histórico de ciclos, capturas de tela e pendências, mencionando os responsáveis; o merge MUST ser feito somente por um responsável, conforme a spec `pessoas-permissoes`.
 
 #### Scenario: PR aberto
-- **WHEN** o `QA` atribui nota 10 à tarefa
+- **WHEN** o `QA` atribui a terceira nota 10 seguida ao mesmo commit da tarefa
 - **THEN** um PR é aberto, a tarefa vai para `estado:pr-aberto` e os responsáveis e o solicitante são mencionados
+
+#### Scenario: Primeiro 10
+- **WHEN** o primeiro ciclo sobre um commit dá nota 10
+- **THEN** nenhum PR é aberto e o `QA` executa um novo ciclo completo sobre o mesmo commit
 
 #### Scenario: Nota 9
 - **WHEN** a nota do último ciclo é 9
@@ -109,11 +128,15 @@ O `Arquiteto` SHALL revisar, antes do PR, as tarefas que alterem contratos de AP
 - **THEN** o PR só é aberto depois do parecer `ok` do `Arquiteto`
 
 ### Requirement: QA pós-merge e rollback
-Depois do merge, o `QA` SHALL executar na `main` um ciclo de validação com as mesmas verificações e a mesma nota; a `main` só é aprovada com nota 10, e com nota menor o sistema SHALL preparar um PR de rollback para um responsável mesclar, sem reverter a `main` diretamente.
+Depois do merge, o `QA` SHALL validar a ponta atual da `main` que contém o merge, com as mesmas verificações, a mesma nota e a mesma aprovação por três ciclos seguidos com nota 10; a `main` só é aprovada assim, e com nota menor o sistema SHALL preparar um PR de rollback para um responsável mesclar, sem reverter a `main` diretamente.
 
 #### Scenario: Main aprovada
-- **WHEN** o QA pós-merge dá nota 10 à `main`
+- **WHEN** o QA pós-merge dá três notas 10 seguidas à ponta da `main` que contém o merge
 - **THEN** a tarefa vai para `estado:concluido` e a issue é fechada
+
+#### Scenario: Repetição pedida por um responsável
+- **WHEN** um responsável comenta, numa tarefa em `estado:bloqueado`, pedindo para repetir o QA pós-merge
+- **THEN** o `QA` valida de novo a ponta atual da `main` que contém o merge da tarefa
 
 #### Scenario: Main reprovada
 - **WHEN** o QA pós-merge dá nota menor que 10 à `main` por causa do PR mesclado
