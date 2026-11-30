@@ -69,6 +69,10 @@ Um projeto cadastrado com itens `falta` no diagnóstico SHALL ficar na situaçã
 - **WHEN** um solicitante abre uma issue `spec` num projeto `em-adaptacao`
 - **THEN** o `Orquestrador` comenta que o projeto está em adaptação, mantém a issue em `estado:aguardando-dependencia` e a planeja quando o projeto ficar `ativo`
 
+#### Scenario: Bug comum durante a adaptação
+- **WHEN** um solicitante abre um `bug` sem prioridade alta ou um `fix` num projeto `em-adaptacao`
+- **THEN** o `Orquestrador` comenta que o pedido espera o fim da adaptação e o mantém em `estado:aguardando-dependencia` até o projeto ficar `ativo`
+
 #### Scenario: Bug urgente durante a adaptação
 - **WHEN** um responsável abre um `bug` com `prioridade:alta` num projeto `em-adaptacao`
 - **THEN** o bug entra na fila normalmente, e o `QA` avalia só as verificações que o projeto já suporta, informando no relatório as que faltam

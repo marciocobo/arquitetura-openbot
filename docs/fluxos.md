@@ -216,3 +216,27 @@ Fica para a 6.10, numa conexão real seguindo o documento:
 
 Os PRs de cadastro de dois pedidos abertos juntos mexem no mesmo trecho do `registro.yaml`: o segundo entra em conflito depois do merge do primeiro e precisa de rebase.
 
+## Projeto em adaptação nos fluxos A e D (tarefa 6.9)
+
+| Pedido num projeto `em-adaptacao` | O que acontece |
+|---|---|
+| `spec` comum | Fluxo `A`, triagem: comenta que espera o fim da adaptação e marca `estado:aguardando-dependencia` |
+| `spec` com o rótulo `adaptacao` | Segue normalmente (é a própria adaptação) |
+| `bug` normal ou `fix` | Fluxo `D`, triagem: comenta que espera e marca `estado:aguardando-dependencia`; o despacho nunca libera por dependência o que espera a adaptação |
+| `bug` com `prioridade:alta` de responsável | Entra na fila; o comentário avisa que o `QA` avalia só as verificações que o projeto já tem, e o `QA` lista as outras como "não suportada" sem tirar nota |
+| Ativação (fluxo `F`) | Specs em espera recebem `projeto-ativo`, que dispara o fluxo `A` (gatilho novo, aceito só do app ou de um responsável); bugs e fixes em espera voltam para `estado:na-fila` |
+
+A varredura passou a olhar também os projetos `em-adaptacao`.
+
+### Verificação, 30/11/2026
+
+No `openbot-conexao-adaptar` (em adaptação), incluído nos gatilhos dos fluxos `A` e `D`:
+
+| Issue | Resultado |
+|---|---|
+| [#2](https://github.com/marciocobo/openbot-conexao-adaptar/issues/2), spec | Em 1 minuto: comentário "espera o fim da adaptação" e `estado:aguardando-dependencia`, sem @ |
+| [#3](https://github.com/marciocobo/openbot-conexao-adaptar/issues/3), bug normal | Em 1 minuto: `estado:aguardando-dependencia`; o despacho seguinte não o liberou |
+| [#4](https://github.com/marciocobo/openbot-conexao-adaptar/issues/4), bug `prioridade:alta` | Área `web`, prioridade confirmada (responsável) e aviso de que o QA avalia só `npm run test:cobertura`; despachado ("vaga 1 de 2") 1 minuto depois. Fechado em seguida: o repositório não está nos gatilhos do fluxo `C` |
+
+Fica para a 6.10: a liberação pela ativação (`projeto-ativo` e volta à fila), que depende de terminar a adaptação.
+

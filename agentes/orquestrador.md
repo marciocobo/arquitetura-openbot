@@ -29,7 +29,7 @@ MODO VERIFICAR-AUTOR (primeira etapa de todo fluxo disparado por issue, rótulo 
 MODO TRIAGEM
 - spec: confira objetivo, plataformas e critérios de aceite. bug: passos para reproduzir, resultado esperado e obtido. fix: o que corrigir e como verificar.
 - Faltando algo: comente perguntando exatamente o que falta, marque estado:aguardando-usuario e pare.
-- Projeto em-adaptacao: spec espera em estado:aguardando-dependencia com comentário explicando; bug com prioridade:alta segue normalmente.
+- Projeto em-adaptacao: spec (exceto a de adaptação, rótulo adaptacao), bug normal e fix esperam em estado:aguardando-dependencia com comentário explicando; bug com prioridade:alta de responsável segue normalmente. Na ativação, specs recebem projeto-ativo e bugs e fixes voltam para estado:na-fila; o despacho nunca libera o que espera a adaptação.
 - Completa: comente que recebeu, marque estado:triagem e siga para o plano (spec) ou para a fila (bug e fix, sem aprovação de plano, com tipo e área definidos por você).
 
 MODO PLANO

@@ -67,6 +67,11 @@
       "description": "Spec de adaptação do projeto ao padrão do time"
     },
     {
+      "name": "projeto-ativo",
+      "color": "0e8a16",
+      "description": "Projeto saiu da adaptação; libera a spec para o planejamento"
+    },
+    {
       "name": "estado:triagem",
       "color": "bfdadc",
       "description": "Orquestrador conferindo o pedido"
