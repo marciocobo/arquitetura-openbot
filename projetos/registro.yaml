@@ -73,6 +73,22 @@ projetos:
     responsaveis: [marciocobo]
     solicitantes: []
 
+  # Pedido marciocobo/arquitetura-openbot#18 (diagnóstico inicial): o dono confirmou no pedido
+  # que não publica em produção e que só a web vale. Faltam modelos e rótulos, CI, a base web
+  # (stack padrão), cobertura e capturas de tela; entra em adaptação.
+  - id: openbot-teste-gatilhos
+    repositorio: marciocobo/openbot-teste-gatilhos
+    plataformas: [web]
+    stack: null
+    adr: null
+    banco: null
+    verificacao:
+      web: npm run test:cobertura && npx playwright test
+    publica_em_producao: false
+    situacao: em-adaptacao
+    responsaveis: [marciocobo]
+    solicitantes: []
+
 # Exemplo comentado de um projeto (fictício). Para cadastrar, copie o bloco para dentro de
 # `projetos:` (trocando `[]` por uma lista) e ajuste os campos.
 #
