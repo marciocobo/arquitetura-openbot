@@ -39,24 +39,6 @@ projetos:
     responsaveis: [marciocobo]
     solicitantes: []
 
-  # Conectado pelo pedido marciocobo/arquitetura-openbot#20 (diagnóstico inicial sem faltas).
-  - id: openbot-conexao-padrao
-    repositorio: marciocobo/openbot-conexao-padrao
-    plataformas: [android, ios, web, backend]
-    stack:
-      mobile: kmp-compose
-      web: nextjs-typescript
-      backend: ktor
-    adr: null
-    banco: postgresql
-    verificacao:
-      android: gradle --no-daemon :shared:jvmTest :androidApp:verifyRoborazziDebug :shared:koverVerify :androidApp:assembleDebug
-      ios: gradle --no-daemon :shared:linkDebugFrameworkIosSimulatorArm64 && cd iosApp && xcodegen && xcodebuild test -project iosApp.xcodeproj -scheme iosApp -destination "platform=iOS Simulator,name=iPhone 16" -enableCodeCoverage YES
-      web: cd web && npm ci && npm run lint && npm run test:cobertura && npm run build && npm run test:capturas
-      backend: gradle --no-daemon :server:test :server:integrationTest :server:koverVerify
-    publica_em_producao: false
-    situacao: ativo
-
   # Pedido marciocobo/arquitetura-openbot#21 (diagnóstico inicial): faltam modelos e rótulos,
   # CI, cobertura e capturas de tela; entra em adaptação. O pedido não soube dizer se publica
   # e nada foi detectado: na dúvida, publica_em_producao true.
@@ -69,22 +51,6 @@ projetos:
     verificacao:
       web: npm run test:cobertura
     publica_em_producao: true
-    situacao: em-adaptacao
-    responsaveis: [marciocobo]
-    solicitantes: []
-
-  # Pedido marciocobo/arquitetura-openbot#18 (diagnóstico inicial): o dono confirmou no pedido
-  # que não publica em produção e que só a web vale. Faltam modelos e rótulos, CI, a base web
-  # (stack padrão), cobertura e capturas de tela; entra em adaptação.
-  - id: openbot-teste-gatilhos
-    repositorio: marciocobo/openbot-teste-gatilhos
-    plataformas: [web]
-    stack: null
-    adr: null
-    banco: null
-    verificacao:
-      web: npm run test:cobertura && npx playwright test
-    publica_em_producao: false
     situacao: em-adaptacao
     responsaveis: [marciocobo]
     solicitantes: []
