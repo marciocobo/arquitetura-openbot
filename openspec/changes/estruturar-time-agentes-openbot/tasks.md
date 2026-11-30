@@ -78,6 +78,7 @@
 - [ ] 8.1 Escrever `docs/como-usar.md` (por papel: solicitante abre spec e reporta bug; responsável aprova plano, confirma prioridade e mescla; dono do time conecta repositórios e altera papéis) e `docs/operacao.md` (pausar tudo, retomar os fluxos antigos, solução de problemas); verificar seguindo `como-usar.md` do zero numa issue nova
 - [ ] 8.2 Conectar o `marciocobo/hub` pelo fluxo `F` (o diagnóstico deve detectar o `Deploy hub` e propor "publica em produção"), concluir a adaptação dele e rodar uma tarefa pequena pelo time novo, com autorização do usuário para o merge; verificar o QA pós-merge sem testes na produção
 - [ ] 8.3 Com a confirmação do usuário, pausar os fluxos `1. Telegram → Dev → QA → PR` e `2. Merge na main → QA → rollback` e atualizar o README do repositório `Openbot`; verificar que só os fluxos novos estão ativos
+- [ ] 8.4 Ao terminar a construção, voltar o ruleset `main exige PR` do `arquitetura-openbot` para 1 aprovação e a regra `update` do `proteger-main` (relaxados em 30/11/2026 para os PRs da construção; o `CODEOWNERS` mantém a revisão do dono no `projetos/registro.yaml`)
 
 ## Workflow follow-up
 
