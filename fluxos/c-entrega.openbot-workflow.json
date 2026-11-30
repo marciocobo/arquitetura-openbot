@@ -55,7 +55,7 @@
           "event": "issue.labeled",
           "labels": "estado:em-andamento",
           "repository": "marciocobo/openbot-piloto",
-          "repositories": "marciocobo/openbot-piloto\nmarciocobo/openbot-teste-gatilhos"
+          "repositories": "marciocobo/openbot-piloto\nmarciocobo/openbot-teste-gatilhos\nmarciocobo/openbot-conexao-adaptar"
         }
       },
       {

@@ -30,7 +30,7 @@
           "trigger": "github",
           "event": "pr.merged",
           "repository": "marciocobo/openbot-piloto",
-          "repositories": "marciocobo/openbot-piloto\nmarciocobo/openbot-teste-gatilhos",
+          "repositories": "marciocobo/openbot-piloto\nmarciocobo/openbot-teste-gatilhos\nmarciocobo/openbot-conexao-adaptar",
           "filters": "branch",
           "branch": "main"
         }
@@ -48,7 +48,7 @@
           "event": "comment",
           "labels": "estado:bloqueado",
           "repository": "marciocobo/openbot-piloto",
-          "repositories": "marciocobo/openbot-piloto\nmarciocobo/openbot-teste-gatilhos",
+          "repositories": "marciocobo/openbot-piloto\nmarciocobo/openbot-teste-gatilhos\nmarciocobo/openbot-conexao-adaptar",
           "filters": "notBot"
         }
       },
