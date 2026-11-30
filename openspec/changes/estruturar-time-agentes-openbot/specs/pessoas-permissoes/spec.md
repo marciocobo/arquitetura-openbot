@@ -36,7 +36,15 @@ O sistema MUST aceitar o rótulo `plano-aprovado` somente quando adicionado por 
 - **THEN** o rótulo é removido, nenhuma tarefa é criada e Ana, responsável, recebe uma menção pedindo a aprovação
 
 ### Requirement: Quem faz o merge
-O merge de PRs do time na `main` MUST ser feito somente por responsáveis do projeto e, em projetos que publicam em produção, somente pelo dono do time; essa restrição SHALL ser garantida pela proteção da `main` no GitHub e conferida no diagnóstico do repositório.
+O merge de PRs do time na `main` MUST ser feito por responsáveis do projeto e, em projetos que publicam em produção, somente pelo dono do time; essa restrição SHALL ser garantida pela proteção da `main` no GitHub e conferida no diagnóstico. Em projetos que não publicam em produção, o `Orquestrador` SHALL mesclar sozinho o PR de tarefa aprovado pelo `QA` e o PR de rollback aprovado, com o CI verde.
+
+#### Scenario: Merge automático num projeto sem produção
+- **WHEN** uma tarefa do piloto, que não publica em produção, recebe três 10 seguidos do `QA` e o PR tem o CI verde
+- **THEN** o `Orquestrador` mescla o PR por squash sem esperar um responsável, e o QA pós-merge começa
+
+#### Scenario: Plano continua com o responsável
+- **WHEN** o plano de uma especificação do piloto fica pronto
+- **THEN** as tarefas só são criadas depois que um responsável adiciona `plano-aprovado`
 
 #### Scenario: Merge num projeto comum
 - **WHEN** Fábio, responsável do `portal-clientes`, faz o merge de um PR do time
@@ -44,7 +52,7 @@ O merge de PRs do time na `main` MUST ser feito somente por responsáveis do pro
 
 #### Scenario: Merge num projeto que publica
 - **WHEN** um responsável que não é o dono do time tenta fazer o merge no `hub`, marcado como "publica em produção"
-- **THEN** o GitHub recusa o merge, e o PR continua esperando o dono do time
+- **THEN** o GitHub recusa o merge, e o PR continua esperando o dono do time; o `Orquestrador` não tenta mesclar
 
 #### Scenario: Proteção que não restringe o merge
 - **WHEN** o diagnóstico encontra uma `main` em que solicitantes conseguem fazer merge

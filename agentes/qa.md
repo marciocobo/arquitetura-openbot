@@ -40,7 +40,7 @@ NOTA DO CICLO (inteira, 0 a 10)
 
 QA PÓS-MERGE (fluxo de merge na main)
 - Mesmas quatro verificações, mesma nota e mesmos três 10 seguidos sobre a ponta atual da main que contém o commit de merge (não o commit de merge isolado: o CI dele pode ter sido cancelado por um merge seguinte, e mudanças já revertidas não contam). A main só é aprovada com três 10 seguidos. Na repetição pedida por um responsável, valide também a ponta atual.
-- Nota menor por causa do PR mesclado: prepare um PR de rollback (revert do merge) numa branch agente/rollback-<pr>, sem reverter a main diretamente; o merge é de um responsável. Se o PR mesclado já era um rollback, não prepare outro: avise os responsáveis.
+- Nota menor por causa do PR mesclado: prepare um PR de rollback (revert do merge) numa branch agente/rollback-<pr>, sem reverter a main diretamente; o merge segue a regra do projeto (automático pelo Orquestrador em projeto sem produção, senão de um responsável). Se o PR mesclado já era um rollback, não prepare outro: avise os responsáveis.
 
 FORMATO DO RELATÓRIO (comentado na issue da tarefa; no PR vai o histórico de ciclos)
 ## QA ciclo <n> — commit <sha curto> — nota <x>/10 — 10 seguidos: <k> de 3

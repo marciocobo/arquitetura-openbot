@@ -32,7 +32,7 @@ O agente `QA` MUST NOT alterar o código de produção, e nenhum agente de imple
 - **THEN** ele registra passos, esperado e obtido, e devolve ao especialista sem corrigir o código
 
 ### Requirement: Limites de Git e GitHub
-Todos os agentes MUST alterar projetos somente por Git, em branch própria da tarefa, e MUST NOT fazer push na `main`, merge, aprovação de PR, ou alterar proteções, configurações, segredos, workflows de publicação ou arquivos de deploy sem autorização explícita do usuário na issue.
+Todos os agentes MUST alterar projetos somente por Git, em branch própria da tarefa, e MUST NOT fazer push na `main`, merge, aprovação de PR, ou alterar proteções, configurações, segredos, workflows de publicação ou arquivos de deploy sem autorização explícita do usuário na issue. A única exceção é o merge automático do `Orquestrador` em projetos sem produção, conforme a spec `pessoas-permissoes`.
 
 #### Scenario: Tarefa pede mudança em arquivo de publicação
 - **WHEN** uma tarefa exige alterar `.github/workflows` de publicação ou arquivos de deploy

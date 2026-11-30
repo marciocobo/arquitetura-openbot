@@ -26,10 +26,24 @@ for id in $(gh api "repos/$repo/rulesets" -q '.[].id'); do
   extras="$(gh api "repos/$repo/rulesets/$id" -q '[.bypass_actors[] | select(.actor_type != "RepositoryRole")] | length')"
   confere "ruleset '$nome' sem exceção para conta ou app" "$extras" "0"
 done
-confere "PR exige 1 aprovação e só squash" \
+# Aprovações exigidas: 0 em projeto sem produção (merge automático do Orquestrador, D14),
+# 1 nos demais ou quando o projeto ainda não está no registro.
+publica="$(python3 -I -c '
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("reg", sys.argv[1]); reg = importlib.util.module_from_spec(spec); sys.modules["reg"] = reg; spec.loader.exec_module(reg)
+dados = reg.ler_registro(open(sys.argv[2], encoding="utf-8").read())
+p = [p for p in (dados.get("projetos") or []) if p.get("repositorio") == sys.argv[3]]
+print("nao-cadastrado" if not p else ("true" if p[0].get("publica_em_producao") else "false"))
+' "$raiz/scripts/validar-registro.py" "$raiz/projetos/registro.yaml" "$repo")"
+case "$publica" in
+  false) aprovacoes=0 ;;
+  true|nao-cadastrado) aprovacoes=1 ;;
+  *) erro "não consegui ler publica_em_producao de $repo no registro"; aprovacoes=1 ;;
+esac
+confere "PR exige $aprovacoes aprovação(ões) e só squash (publica_em_producao: $publica)" \
   "$(gh api "repos/$repo/rulesets/$(gh api "repos/$repo/rulesets" -q '.[] | select(.name=="main exige PR") | .id')" \
      -q '.rules[] | select(.type=="pull_request") | "\(.parameters.required_approving_review_count) \(.parameters.allowed_merge_methods | join(","))"')" \
-  "1 squash"
+  "$aprovacoes squash"
 confere "main exige o check 'CI concluído'" \
   "$(gh api "repos/$repo/rulesets/$(gh api "repos/$repo/rulesets" -q '.[] | select(.name=="main exige PR") | .id')" \
      -q '[.rules[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context] | join(",")')" \

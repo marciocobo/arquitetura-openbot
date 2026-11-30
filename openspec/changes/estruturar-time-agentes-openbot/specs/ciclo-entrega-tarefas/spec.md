@@ -105,12 +105,16 @@ O sistema SHALL avisar os responsáveis do projeto e marcar a tarefa como `bloqu
 - **WHEN** três ciclos seguidos terminam com nota igual ou menor que a do ciclo anterior a eles
 - **THEN** a tarefa vai para `estado:bloqueado` e os responsáveis recebem o histórico de notas e relatórios para decidir
 
-### Requirement: PR e merge por um responsável
-Somente depois da aprovação do `QA` (três ciclos seguidos com nota 10 sobre o mesmo commit), o sistema SHALL abrir um PR da branch da tarefa para a `main`, vinculado à issue, com resumo, nota, histórico de ciclos, capturas de tela e pendências, pedindo revisão aos responsáveis; o merge MUST ser feito somente por um responsável, conforme a spec `pessoas-permissoes`.
+### Requirement: PR e merge
+Somente depois da aprovação do `QA` (três ciclos seguidos com nota 10 sobre o mesmo commit), o sistema SHALL abrir um PR da branch da tarefa para a `main`, vinculado à issue, com resumo, nota, histórico de ciclos, capturas de tela e pendências. Em projeto que publica em produção, SHALL pedir revisão aos responsáveis, que fazem o merge; nos demais, o `Orquestrador` SHALL mesclar o PR com o CI verde, conforme a spec `pessoas-permissoes`.
 
 #### Scenario: PR aberto
 - **WHEN** o `QA` atribui a terceira nota 10 seguida ao mesmo commit da tarefa
-- **THEN** um PR é aberto com pedido de revisão aos responsáveis, a tarefa vai para `estado:pr-aberto` e o solicitante que não é responsável é mencionado na tarefa
+- **THEN** um PR é aberto, a tarefa vai para `estado:pr-aberto` e o solicitante que não é responsável é mencionado na tarefa; no `hub`, a revisão é pedida aos responsáveis; no piloto, o `Orquestrador` mescla o PR assim que o CI está verde
+
+#### Scenario: Merge automático recusado
+- **WHEN** o GitHub recusa o merge automático por conflito ou CI vermelho
+- **THEN** o `Orquestrador` não contorna a proteção, pede revisão aos responsáveis e comenta o motivo
 
 #### Scenario: Primeiro 10
 - **WHEN** o primeiro ciclo sobre um commit dá nota 10
