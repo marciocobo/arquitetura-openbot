@@ -40,8 +40,8 @@ projetos:
     solicitantes: []
 
   # Pedido marciocobo/arquitetura-openbot#21 (diagnóstico inicial): faltam modelos e rótulos,
-  # CI, cobertura e capturas de tela; entra em adaptação. O pedido não soube dizer se publica
-  # e nada foi detectado: na dúvida, publica_em_producao true.
+  # CI, cobertura e capturas de tela; entra em adaptação. O pedido não soube dizer se publica;
+  # o diagnóstico não achou nada que publique e o dono o marcou como sem produção (6.10).
   - id: openbot-conexao-adaptar
     repositorio: marciocobo/openbot-conexao-adaptar
     plataformas: [web]
@@ -50,7 +50,7 @@ projetos:
     banco: null
     verificacao:
       web: npm run test:cobertura
-    publica_em_producao: true
+    publica_em_producao: false
     situacao: em-adaptacao
     responsaveis: [marciocobo]
     solicitantes: []
