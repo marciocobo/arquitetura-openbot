@@ -263,3 +263,24 @@ Nos dois, nenhuma exceção para a `dev-agentes` nem para o app; solicitantes t�
 | Solicitante não mescla | Pela regra do GitHub: *triage* não tem merge; `conferir-projeto.sh` exige *triage* para cada solicitante. O teste com uma conta real fica para a 7.3.1 |
 | Diagnóstico do fluxo `F` | Pedido [#18](https://github.com/marciocobo/arquitetura-openbot/issues/18), depois que o `openbot-teste-gatilhos` ficou público e recebeu os rulesets: proteção `ok (projeto sem produção)`, pergunta ao dono sobre a publicação e aviso de repositório liberado no app fora do registro. Com as respostas do dono, cadastro em `em-adaptacao` (PR #28) e spec de adaptação aberta |
 
+## Rodízio entre projetos (tarefa 6.9.3)
+
+Etapa "Despachar a fila" do fluxo `D` e instruções do `Orquestrador`. Entre as tarefas na fila, a ordem é esta:
+1. Prioridade alta antes de normal.
+2. Na mesma prioridade, o projeto com menos tarefas em andamento; no empate, o que recebeu a última vaga há mais tempo.
+3. Dentro do projeto, a tarefa mais antiga.
+
+Enquanto outro projeto tem tarefa pronta, nenhum projeto passa de metade do limite, arredondada para cima. Sem disputa, um projeto pode usar todas as vagas. Havendo disputa, o comentário "Despachada" diz o motivo da escolha.
+
+### Verificação, 30/11/2026
+
+Com `limite_paralelo: 2`, duas tarefas de teste do `openbot-conexao-adaptar` ([#5](https://github.com/marciocobo/openbot-conexao-adaptar/issues/5) e [#6](https://github.com/marciocobo/openbot-conexao-adaptar/issues/6)) ocuparam as vagas. Na fila entraram, nesta ordem, [piloto#31](https://github.com/marciocobo/openbot-piloto/issues/31), [piloto#32](https://github.com/marciocobo/openbot-piloto/issues/32) e [adaptar#7](https://github.com/marciocobo/openbot-conexao-adaptar/issues/7).
+
+| Passo (UTC) | Despacho |
+|---|---|
+| Fila montada com as vagas cheias | Nada despachado em 4 minutos |
+| 17:58, #5 concluída (piloto 0 em andamento, adaptar 1) | piloto#31, com o motivo "openbot-piloto tinha 0 tarefas em andamento e openbot-conexao-adaptar tinha 1" |
+| 17:59, #6 concluída (piloto 1, adaptar 0) | adaptar#7, mesmo sendo mais nova que piloto#32: "a vaga vai para o projeto com menos tarefas em andamento … nenhum projeto passa de 1 vaga enquanto o outro tem tarefa" |
+
+A #32 e a #7 foram fechadas sem execução. A #31, uma tarefa pequena do README, seguiu o fluxo normal.
+

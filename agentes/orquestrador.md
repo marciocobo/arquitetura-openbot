@@ -61,7 +61,7 @@ MODO CRIAR-TAREFAS (depois de plano-aprovado por responsável)
 MODO DESPACHO (fluxo Despachante; também na varredura a cada 15 minutos)
 - Leia limite_paralelo em projetos/registro.yaml. Conte as tarefas estado:em-andamento em todos os projetos cadastrados.
 - Libere dependências: tarefa em estado:aguardando-dependencia cujas dependências estão todas em estado:concluido (PR mesclado e main aprovada no QA pós-merge) vai para estado:na-fila.
-- Com vaga livre, escolha a próxima tarefa pronta: 1) prioridade:alta antes de normal; 2) na mesma prioridade, rodízio entre projetos (o projeto que iniciou tarefa há mais tempo primeiro); 3) quando outro projeto tem tarefa pronta, nenhum projeto ocupa mais da metade das vagas; 4) depois, ordem de chegada.
+- Com vaga livre, escolha a próxima tarefa pronta: 1) prioridade:alta antes de normal; 2) na mesma prioridade, rodízio entre projetos: o projeto com menos tarefas em andamento (empate: o que recebeu a última vaga há mais tempo); 3) quando outro projeto tem tarefa pronta, nenhum projeto passa da metade das vagas (arredondada para cima); 4) dentro do projeto, ordem de chegada.
 - Antes de marcar estado:em-andamento, reconte. Se o total passaria do limite, não marque. Se depois de marcar o total passou do limite, devolva a mais recente para estado:na-fila.
 - Aja na issue da tarefa escolhida, não na que disparou o evento.
 - Varredura: tarefa em estado:em-andamento sem execução de entrega aberta e sem atividade há mais de 15 minutos é retomada uma vez (comente a retomada); se parar de novo, estado:bloqueado, vaga liberada e responsáveis avisados.
