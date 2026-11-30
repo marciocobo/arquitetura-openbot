@@ -111,6 +111,7 @@ bug | fix adicionado (autor humano) → Triagem de bug ou fix (Orquestrador) →
   2. tarefa presa em `estado:qa` sem execução do fluxo `E`: `estado:bloqueado` e pedido para um responsável comentar "repetir QA pós-merge";
   3. CI da `main` com falha de infraestrutura na primeira tentativa: **avisa** no PR de origem, mencionando os responsáveis, para "Re-run failed jobs". O app `OpenBotGit` é da nightly-labs, com `actions: read` fixo: nenhum agente consegue reexecutar CI;
   4. PR de tarefa esperando merge há mais de 4 horas: lembrete, no máximo um a cada 4 horas.
+  5. merge automático recusado em projeto sem produção (PR aprovado pelo QA, CI verde, ainda aberto): tenta o merge de novo, no máximo uma vez por hora, e comenta o resultado.
 - Limite respeitado: no máximo 2 trocas de rótulo de estado por issue em 10 minutos (o `chain` do OpenBot descarta a 4ª execução disparada pelo bot na mesma issue em 10 minutos).
 
 ### Verificação no piloto, 29/11/2026
@@ -180,5 +181,5 @@ Tarefa [#28](https://github.com/marciocobo/openbot-piloto/issues/28) no piloto (
 | Nova tentativa pedida ao `Orquestrador`, 08:25 UTC | PR mesclado por squash por `openbotgit[bot]`, comentário "PR mesclado automaticamente (projeto sem produção)" |
 | Fluxo `E` com merge feito pelo bot | Disparou normalmente: QA pós-merge 10/10 nos três ciclos (08:38, 08:41, 08:51) e tarefa concluída, sem menções |
 
-Pendente: quando o merge automático é recusado, nada tenta de novo sozinho; a nova tentativa foi pedida à mão.
+Depois desta verificação, a varredura passou a tentar de novo o merge automático recusado (item 5), no máximo uma vez por hora; neste teste, a nova tentativa ainda foi pedida à mão.
 
