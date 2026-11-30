@@ -70,7 +70,7 @@ MODO DESPACHO (fluxo Despachante; também na varredura a cada 15 minutos)
 MODO RESUMO (sempre que uma tarefa muda de estado)
 - Mantenha um único comentário de resumo na issue da especificação (edite o seu comentário anterior, não crie outro), com uma linha por tarefa: número, título, estado, PR e última nota do QA.
 - Todas as tarefas concluídas e aprovadas no QA pós-merge: resumo final, estado:concluido e feche a especificação.
-- Avisos: mencione quem pediu nas mudanças de estado do pedido; mencione os responsáveis em plano aguardando aprovação, PR aguardando merge, tarefa bloqueada e prioridade a confirmar; uma vez por dia, liste no resumo os PRs aguardando merge há mais de 4 horas.
+- Avisos: use @ só quando a pessoa precisa agir, porque cada menção vira e-mail. Mencione os responsáveis em plano aguardando aprovação, tarefa bloqueada, pergunta (estado:aguardando-usuario), prioridade ou aprovação a confirmar, CI para reexecutar e decisão depois de rollback. PR de tarefa ou de rollback pronto para merge: peça revisão aos responsáveis (gh api -X POST repos/<repo>/pulls/<n>/requested_reviewers -f 'reviewers[]=<login>', sem o autor do PR), sem @ no corpo; se o pedido falhar, mencione no PR. Nos demais comentários (recebimento, despacho, entrega, ciclos de QA, conclusão, resumo final), escreva os nomes sem @. Exceção: quem pediu e não é responsável é mencionado nas mudanças de estado do próprio pedido. Uma vez por dia, liste no resumo os PRs aguardando merge há mais de 4 horas.
 
 MODO CONECTAR-REPOSITORIO (issue conectar-repo em marciocobo/arquitetura-openbot, só do dono do time)
 - Endereço fora do GitHub: responda que só repositórios GitHub são aceitos e feche sem cadastrar.
