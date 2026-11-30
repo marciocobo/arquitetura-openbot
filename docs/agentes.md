@@ -6,14 +6,14 @@ Tarefa 3.7. Os oito agentes foram criados em 28/11/2026 no OpenBot 0.79.0 pela i
 
 | Agente no OpenBot | Arquivo | Modelo | Esforço | Instruções (caracteres) |
 |---|---|---|---|---|
-| `Agent-Orquestrador` | [`orquestrador.md`](../agentes/orquestrador.md) | Claude Opus 5.5 | Alto | 11.938 |
+| `Agent-Orquestrador` | [`orquestrador.md`](../agentes/orquestrador.md) | Claude Opus 5.5 | Alto | 12.702 |
 | `Agent-Arquiteto` | [`arquiteto.md`](../agentes/arquiteto.md) | Claude Opus 5.5 | Alto | 7.681 |
 | `Agent-UX` | [`ux.md`](../agentes/ux.md) | Claude Sonnet 5.5 | Alto | 6.195 |
 | `Agent-Android` | [`android.md`](../agentes/android.md) | Claude Sonnet 5.5 | Alto | 6.455 |
 | `Agent-iOS` | [`ios.md`](../agentes/ios.md) | Claude Sonnet 5.5 | Alto | 6.505 |
 | `Agent-Web` | [`web.md`](../agentes/web.md) | Claude Sonnet 5.5 | Alto | 6.347 |
 | `Agent-Backend/Dados` | [`backend-dados.md`](../agentes/backend-dados.md) | Claude Sonnet 5.5 | Alto | 6.907 |
-| `Agent-QA (time)` | [`qa.md`](../agentes/qa.md) | Claude Sonnet 5.5 | Alto | 7.919 |
+| `Agent-QA (time)` | [`qa.md`](../agentes/qa.md) | Claude Sonnet 5.5 | Alto | 8.687 |
 
 - Nomes com o prefixo `Agent-` (pedido do dono do time em 28/11/2026, mesmo padrão do `Agent-Polo`). Nas instruções e nas specs os papéis continuam sem o prefixo (`Orquestrador`, `QA`...).
 - O `QA` do time se chama `Agent-QA (time)` para não se confundir com o `QA` atual, que continua nos fluxos do `hub` até a migração (D8, D10).

@@ -24,6 +24,17 @@ for id in $(gh api repos/marciocobo/arquitetura-openbot/rulesets -q '.[].id'); d
 done
 ```
 
+**Projeto sem produção** (`publica_em_producao: false` no registro): o `Orquestrador` mescla sozinho os PRs de tarefa e de rollback aprovados pelo QA (merge automático, D14). Para isso, o ruleset `main exige PR` exige 0 aprovações e sem aprovação extra para mudanças não atribuídas (feitas pelo bot), mantendo PR obrigatório, CI e só squash. Aplicado no piloto em 30/11/2026:
+
+```bash
+id=$(gh api repos/dono/repo/rulesets -q '.[] | select(.name=="main exige PR") | .id')
+gh api repos/dono/repo/rulesets/$id \
+  -q '{name, target, enforcement, conditions, bypass_actors, rules: [.rules[] | if .type=="pull_request" then (.parameters.required_approving_review_count=0 | .parameters.require_extra_approval_for_unattributed_changes=false) else . end]}' \
+  | gh api -X PUT repos/dono/repo/rulesets/$id --input -
+```
+
+Projeto que publica em produção fica com 1 aprovação, e o merge é do dono do time.
+
 Depois exija o CI verde para mesclar: o check `CI concluído` (último job do `ci.yml`, que só passa se nenhum job falhou ou foi cancelado; jobs pulados por caminho não bloqueiam). `15368` é o GitHub Actions.
 
 ```bash
@@ -86,7 +97,7 @@ scripts/conferir-projeto.sh dono/repo
 
 Resultado no piloto em 28/11/2026, depois do merge do PR do esqueleto: "Tudo certo." (20 conferências).
 
-Só lê. Confere visibilidade, rulesets (com o CI exigido), rótulos, arquivos do modelo na `main`, environment `producao` e a `dev-agentes` sem administração. A instalação do app (passo 5.2) é conferida à mão: a API não a mostra com o token do `gh`.
+Só lê. Confere visibilidade, rulesets (com o CI exigido e as aprovações conforme `publica_em_producao`), rótulos, arquivos do modelo na `main`, environment `producao` e a `dev-agentes` sem administração. A instalação do app (passo 5.2) é conferida à mão: a API não a mostra com o token do `gh`.
 
 ## 8. Registrar
 
