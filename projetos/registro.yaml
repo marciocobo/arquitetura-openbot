@@ -39,6 +39,26 @@ projetos:
     responsaveis: [marciocobo]
     solicitantes: []
 
+  # Conectado pelo pedido marciocobo/arquitetura-openbot#20 (diagnóstico inicial sem faltas).
+  - id: openbot-conexao-padrao
+    repositorio: marciocobo/openbot-conexao-padrao
+    plataformas: [android, ios, web, backend]
+    stack:
+      mobile: kmp-compose
+      web: nextjs-typescript
+      backend: ktor
+    adr: null
+    banco: postgresql
+    verificacao:
+      android: gradle --no-daemon :shared:jvmTest :androidApp:verifyRoborazziDebug :shared:koverVerify :androidApp:assembleDebug
+      ios: gradle --no-daemon :shared:linkDebugFrameworkIosSimulatorArm64 && cd iosApp && xcodegen && xcodebuild test -project iosApp.xcodeproj -scheme iosApp -destination "platform=iOS Simulator,name=iPhone 16" -enableCodeCoverage YES
+      web: cd web && npm ci && npm run lint && npm run test:cobertura && npm run build && npm run test:capturas
+      backend: gradle --no-daemon :server:test :server:integrationTest :server:koverVerify
+    publica_em_producao: false
+    situacao: ativo
+    responsaveis: [marciocobo]
+    solicitantes: []
+
 # Exemplo comentado de um projeto (fictício). Para cadastrar, copie o bloco para dentro de
 # `projetos:` (trocando `[]` por uma lista) e ajuste os campos.
 #
