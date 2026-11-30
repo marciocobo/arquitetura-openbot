@@ -106,11 +106,11 @@ O sistema SHALL avisar os responsáveis do projeto e marcar a tarefa como `bloqu
 - **THEN** a tarefa vai para `estado:bloqueado` e os responsáveis recebem o histórico de notas e relatórios para decidir
 
 ### Requirement: PR e merge por um responsável
-Somente depois da aprovação do `QA` (três ciclos seguidos com nota 10 sobre o mesmo commit), o sistema SHALL abrir um PR da branch da tarefa para a `main`, vinculado à issue, com resumo, nota, histórico de ciclos, capturas de tela e pendências, mencionando os responsáveis; o merge MUST ser feito somente por um responsável, conforme a spec `pessoas-permissoes`.
+Somente depois da aprovação do `QA` (três ciclos seguidos com nota 10 sobre o mesmo commit), o sistema SHALL abrir um PR da branch da tarefa para a `main`, vinculado à issue, com resumo, nota, histórico de ciclos, capturas de tela e pendências, pedindo revisão aos responsáveis; o merge MUST ser feito somente por um responsável, conforme a spec `pessoas-permissoes`.
 
 #### Scenario: PR aberto
 - **WHEN** o `QA` atribui a terceira nota 10 seguida ao mesmo commit da tarefa
-- **THEN** um PR é aberto, a tarefa vai para `estado:pr-aberto` e os responsáveis e o solicitante são mencionados
+- **THEN** um PR é aberto com pedido de revisão aos responsáveis, a tarefa vai para `estado:pr-aberto` e o solicitante que não é responsável é mencionado na tarefa
 
 #### Scenario: Primeiro 10
 - **WHEN** o primeiro ciclo sobre um commit dá nota 10
