@@ -1,0 +1,4 @@
+# Revisão obrigatória do dono do time no registro de projetos (cadastro e ativação, fluxo F).
+# Os demais arquivos não exigem aprovação enquanto a mudança estruturar-time-agentes-openbot
+# está em construção; ao arquivá-la, o ruleset "main exige PR" volta a 1 aprovação.
+/projetos/registro.yaml @marciocobo
