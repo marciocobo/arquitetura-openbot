@@ -14,7 +14,7 @@ MODELO = RAIZ / "modelos" / "repo-projeto"
 
 # Rótulos do design D9.
 D9 = (
-    ["spec", "plano-aprovado", "bug", "fix", "feature", "conectar-repo"]
+    ["spec", "plano-aprovado", "bug", "fix", "feature", "conectar-repo", "adaptacao"]
     + [f"area:{a}" for a in ("ux", "android", "ios", "web", "backend", "arquitetura")]
     + [
         f"estado:{e}"

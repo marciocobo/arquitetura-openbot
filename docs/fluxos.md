@@ -183,3 +183,26 @@ Tarefa [#28](https://github.com/marciocobo/openbot-piloto/issues/28) no piloto (
 
 Depois desta verificação, a varredura passou a tentar de novo o merge automático recusado (item 5), no máximo uma vez por hora; neste teste, a nova tentativa ainda foi pedida à mão.
 
+
+## F. Conectar repositório (tarefa 6.8)
+
+Arquivo: [`fluxos/f-conectar-repositorio.openbot-workflow.json`](../fluxos/f-conectar-repositorio.openbot-workflow.json). Gatilhos em `marciocobo/arquitetura-openbot`, onde mora o registro (D13).
+
+| Etapa | Agente | O que faz |
+|---|---|---|
+| Gatilhos | | issue com `conectar-repo` (só pessoa); comentário num pedido (o dono diz que resolveu); `adaptacao-concluida` no pedido (posto pelo fluxo `E` ao concluir a spec de adaptação) |
+| Conferir o pedido | `Orquestrador` | só o dono do time pede; endereço fora do GitHub: recusa e fecha como não planejado; repositório já cadastrado: fecha |
+| Diagnóstico: acesso, proteção, CI | `Orquestrador` | acesso (push de `agente/diagnostico`, apagada em seguida), regras da `main` pela API (nunca push na `main`), modelos e rótulos, CI e última execução, workflows que publicam |
+| Acesso ok? → Pedir acesso ao dono | `Orquestrador` | sem acesso: instrução de convite e do app, `estado:aguardando-usuario` |
+| Diagnóstico: stack, cobertura, capturas, banco | `Arquiteto` | completa a tabela dos 9 itens e separa as faltas do dono e de agente |
+| Comentar o diagnóstico e propor o cadastro | `Orquestrador` | comenta a tabela; falta do dono: `estado:aguardando-usuario` com @; senão PR `agente/conectar-<n>` no `registro.yaml` (`em-adaptacao` ou `ativo`), revisão pedida ao dono. Diagnóstico final: PR `agente/ativar-<n>` ou tarefas novas na spec de adaptação |
+| PR mesclado na main → Depois do cadastro ou da ativação | `Orquestrador` | ignora PRs de outras branches; `ativo`: fecha o pedido; `em-adaptacao`: abre no projeto a spec `adaptacao` com o Plano v1 (uma tarefa por falta) esperando `plano-aprovado`; ativação: fecha o pedido. Lembra o dono de incluir o repositório nos gatilhos dos fluxos `A` a `E` |
+
+Este repositório não tem merge automático: os PRs de cadastro e de ativação são mesclados pelo dono.
+
+### Verificação, 30/11/2026
+
+| Caso | Pedido | Resultado |
+|---|---|---|
+| Endereço fora do GitHub | [#17](https://github.com/marciocobo/arquitetura-openbot/issues/17) (`https://gitlab.com/exemplo/app`) | Recusado em 1 minuto: comentário explicando que só GitHub é aceito e pedido fechado como não planejado, sem cadastro |
+| `main` desprotegida | [#18](https://github.com/marciocobo/arquitetura-openbot/issues/18) (`openbot-teste-gatilhos`, privado no plano gratuito) | Tabela dos 9 itens em 2 minutos: acesso ok (branch de diagnóstico criada e apagada), proteção `falta` (403 da API de rulesets, com a explicação de tornar público ou mudar o plano), modelos e CI `falta` de agente, stack, cobertura, capturas e banco `não se aplica`. Pedido em `estado:aguardando-usuario` com @ só no trecho de ação; nenhum PR aberto |

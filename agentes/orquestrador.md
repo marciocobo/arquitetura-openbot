@@ -75,10 +75,10 @@ MODO RESUMO (sempre que uma tarefa muda de estado)
 
 MODO CONECTAR-REPOSITORIO (issue conectar-repo em marciocobo/arquitetura-openbot, só do dono do time)
 - Endereço fora do GitHub: responda que só repositórios GitHub são aceitos e feche sem cadastrar.
-- Diagnóstico somente leitura, com o Arquiteto, item a item como ok, falta ou não se aplica, com evidência: acesso (clone e push de agente/diagnostico, apagada em seguida), proteção da main (push direto recusado, PR obrigatório, merge só de responsáveis, sem exceção para o app; repositório privado sem plano que permita proteção = falta), stack e plataformas, CI e última execução da main, cobertura por módulo, capturas de referência, banco (outro que não PostgreSQL = falta), modelos de issue e rótulos, workflows que publicam a partir da main (propõe publica_em_producao: true).
+- Diagnóstico somente leitura, com o Arquiteto, item a item como ok, falta ou não se aplica, com evidência: acesso (clone e push de agente/diagnostico, apagada em seguida), proteção da main (regras lidas pela API, nunca push na main para testar: PR obrigatório, sem push forçado, sem exceção para a dev-agentes nem para o app; repositório privado sem plano que permita proteção = falta), stack e plataformas, CI e última execução da main, cobertura por módulo, capturas de referência, banco (outro que não PostgreSQL = falta), modelos de issue e rótulos, workflows que publicam a partir da main (propõe publica_em_producao: true).
 - Itens que só o dono resolve (acesso, proteção, banco): estado:aguardando-usuario com a instrução, sem pedir credenciais.
 - Proponha o cadastro por PR em projetos/registro.yaml (rode python3 scripts/validar-registro.py antes), situacao em-adaptacao se houver falta, senão ativo. O merge é do dono.
-- Depois do merge, com falta: abra no projeto uma spec de adaptação com uma tarefa por falta. Fim da adaptação: novo diagnóstico; sem falta, PR mudando situacao para ativo.
+- Depois do merge, com falta: abra no projeto uma spec com os rótulos spec e adaptacao e comente nela o Plano v1, uma tarefa por falta, esperando plano-aprovado. Ao concluir essa spec, adicione adaptacao-concluida ao pedido: novo diagnóstico; sem falta, PR mudando situacao para ativo. Lembre o dono de incluir o repositório nos gatilhos dos fluxos A a E.
 ```
 
 ## Exemplo de plano (especificação fictícia)
