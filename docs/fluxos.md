@@ -206,3 +206,13 @@ Este repositório não tem merge automático: os PRs de cadastro e de ativação
 |---|---|---|
 | Endereço fora do GitHub | [#17](https://github.com/marciocobo/arquitetura-openbot/issues/17) (`https://gitlab.com/exemplo/app`) | Recusado em 1 minuto: comentário explicando que só GitHub é aceito e pedido fechado como não planejado, sem cadastro |
 | `main` desprotegida | [#18](https://github.com/marciocobo/arquitetura-openbot/issues/18) (`openbot-teste-gatilhos`, privado no plano gratuito) | Tabela dos 9 itens em 2 minutos: acesso ok (branch de diagnóstico criada e apagada), proteção `falta` (403 da API de rulesets, com a explicação de tornar público ou mudar o plano), modelos e CI `falta` de agente, stack, cobertura, capturas e banco `não se aplica`. Pedido em `estado:aguardando-usuario` com @ só no trecho de ação; nenhum PR aberto |
+| Repositório já no padrão | [#20](https://github.com/marciocobo/arquitetura-openbot/issues/20) (`openbot-conexao-padrao`, cópia do piloto) | 9 itens `ok` em 4 minutos; PR de cadastro [#22](https://github.com/marciocobo/arquitetura-openbot/pull/22) como `ativo` e `publica_em_producao: false`, revisão pedida ao dono. Depois do merge, pedido fechado em `estado:concluido` com o link do registro e o lembrete dos gatilhos |
+| Sem CI e com cobertura baixa | [#21](https://github.com/marciocobo/arquitetura-openbot/issues/21) (`openbot-conexao-adaptar`, Next.js sem CI, só uma função testada) | Faltas de agente: modelos e rótulos, CI, cobertura e capturas. PR [#23](https://github.com/marciocobo/arquitetura-openbot/pull/23) como `em-adaptacao` (e `publica_em_producao: true`, porque o pedido dizia "Não sei"). Depois do merge, spec [openbot-conexao-adaptar#1](https://github.com/marciocobo/openbot-conexao-adaptar/issues/1) com rótulos `spec` e `adaptacao` e Plano v1 de 4 tarefas (CI, cobertura de 90%, capturas, modelos e rótulos) em `estado:aguardando-aprovacao` |
+
+Fica para a 6.10, numa conexão real seguindo o documento:
+- executar a adaptação (o repositório precisa estar nos gatilhos dos fluxos `A` a `E`);
+- o diagnóstico final disparado por `adaptacao-concluida`;
+- o PR de ativação.
+
+Os PRs de cadastro de dois pedidos abertos juntos mexem no mesmo trecho do `registro.yaml`: o segundo entra em conflito depois do merge do primeiro e precisa de rebase.
+
