@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fluxo do time de agentes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Sans:wght@600;700&display=swap">
+<style>
+/* Layout: uma coluna de leitura, com o desenho em raias largo (rola na horizontal só ele). */
+:root{
+  --bg:#f5f7f8; --surface:#ffffff; --fg:#17212b; --muted:#5b6876; --line:#c9d2db;
+  --orq:#1f6f8b; --orq-bg:#e3f0f5; --esp:#4b5fa8; --esp-bg:#e8ebf7; --qa:#2f7d4f; --qa-bg:#e3f2e9;
+  --voce:#b35c00; --voce-bg:#fdecd6; --risco:#b3261e;
+  --display:"Instrument Sans",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171d; --surface:#18212a; --fg:#e4eaf0; --muted:#97a5b3; --line:#334250;
+  --orq:#6cc0dc; --orq-bg:#16333f; --esp:#9aa9ec; --esp-bg:#232a4a; --qa:#77c996; --qa-bg:#173325;
+  --voce:#f3a24a; --voce-bg:#3d2a12; --risco:#f08a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171d; --surface:#18212a; --fg:#e4eaf0; --muted:#97a5b3; --line:#334250;
+  --orq:#6cc0dc; --orq-bg:#16333f; --esp:#9aa9ec; --esp-bg:#232a4a; --qa:#77c996; --qa-bg:#173325;
+  --voce:#f3a24a; --voce-bg:#3d2a12; --risco:#f08a80; color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:2rem}
+h2{font-size:1.35rem}
+p{margin:0;max-width:68ch}
+.lead{color:var(--muted);font-size:1.05rem}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:16px}
+figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.scroll svg{display:block;min-width:1100px;width:100%;height:auto}
+figcaption{color:var(--muted);font-size:.9rem;max-width:80ch}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.85rem;color:var(--muted)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;border:1.5px solid}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+td code,p code,li code{font-family:var(--mono);font-size:.85em;background:var(--bg);padding:1px 5px;border-radius:4px}
+.pill{display:inline-block;font-family:var(--mono);font-size:.75rem;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.p-orq{background:var(--orq-bg);color:var(--orq)} .p-esp{background:var(--esp-bg);color:var(--esp)} .p-qa{background:var(--qa-bg);color:var(--qa)} .p-voce{background:var(--voce-bg);color:var(--voce)}
+.ok{color:var(--qa);font-weight:600} .plan{color:var(--voce);font-weight:600}
+.states{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;font-family:var(--mono);font-size:.8rem}
+.states .st{border:1px solid var(--line);background:var(--surface);padding:4px 9px;border-radius:6px}
+.states .arr{color:var(--muted)}
+.states .side{border-style:dashed;color:var(--muted)}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.note{border-left:3px solid var(--voce);padding:10px 14px;background:var(--surface);border-radius:0 8px 8px 0;max-width:80ch}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">OpenBot · time de agentes · 30/11/2026</div>
+  <h1>Fluxo do time de agentes</h1>
+  <p class="lead">Da especificação aberta no GitHub até a tarefa concluída na <code>main</code>: os cinco fluxos do OpenBot, o agente que age em cada momento e os quatro pontos em que o time espera por você.</p>
+</header>
+
+<section>
+  <h2>O caminho inteiro</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1370 440" role="img" aria-label="Raias por papel (você, Orquestrador, especialistas, QA) e colunas por fluxo (A, B, D, C, E). Você abre a spec, aprova o plano, mescla o PR e mescla o rollback; o resto anda sozinho." font-family="IBM Plex Sans, system-ui, sans-serif" font-size="12">
+      <defs>
+        <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        <marker id="setaR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--risco)"/></marker>
+      </defs>
+      <g style="color:var(--fg)">
+      <!-- colunas -->
+      <g fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing=".04em">
+        <text x="262" y="28" text-anchor="middle">A · SPEC → PLANO</text>
+        <text x="442" y="28" text-anchor="middle">B · TAREFAS</text>
+        <text x="562" y="28" text-anchor="middle">D · DESPACHANTE</text>
+        <text x="860" y="28" text-anchor="middle">C · ENTREGA</text>
+        <text x="1230" y="28" text-anchor="middle">E · PÓS-MERGE</text>
+      </g>
+      <g stroke="var(--line)" stroke-dasharray="3 4">
+        <line x1="385" y1="16" x2="385" y2="430"/><line x1="500" y1="16" x2="500" y2="430"/><line x1="620" y1="16" x2="620" y2="430"/><line x1="1100" y1="16" x2="1100" y2="430"/>
+      </g>
+      <!-- raias -->
+      <g>
+        <rect x="8" y="44" width="1354" height="86" rx="8" fill="var(--voce-bg)" opacity=".55"/>
+        <rect x="8" y="136" width="1354" height="86" rx="8" fill="var(--orq-bg)" opacity=".55"/>
+        <rect x="8" y="228" width="1354" height="86" rx="8" fill="var(--esp-bg)" opacity=".55"/>
+        <rect x="8" y="320" width="1354" height="86" rx="8" fill="var(--qa-bg)" opacity=".55"/>
+      </g>
+      <g font-family="Instrument Sans, system-ui, sans-serif" font-weight="700" font-size="13">
+        <text x="22" y="84" fill="var(--voce)">Você</text>
+        <text x="22" y="176" fill="var(--orq)">Orquestrador</text>
+        <text x="22" y="262" fill="var(--esp)">Especialistas</text>
+        <text x="22" y="354" fill="var(--qa)">QA</text>
+      </g>
+      <g font-size="10.5" fill="var(--muted)">
+        <text x="22" y="100">dono do time</text>
+        <text x="22" y="192">Opus 5.5</text>
+        <text x="22" y="278">Arquiteto · UX · Android</text>
+        <text x="22" y="291">iOS · Web · Backend</text>
+        <text x="22" y="370">Sonnet 5.5</text>
+      </g>
+
+      <!-- nós: você -->
+      <g font-size="12" text-anchor="middle">
+        <rect x="150" y="66" width="104" height="38" rx="7" fill="var(--surface)" stroke="var(--voce)"/>
+        <text x="202" y="89" fill="var(--fg)">abre a spec</text>
+        <rect x="390" y="62" width="104" height="46" rx="7" fill="var(--voce-bg)" stroke="var(--voce)" stroke-width="2"/>
+        <text x="442" y="81" fill="var(--voce)" font-weight="600">① aprova</text><text x="442" y="97" fill="var(--voce)" font-weight="600">o plano</text>
+        <rect x="510" y="66" width="104" height="38" rx="7" fill="var(--surface)" stroke="var(--voce)"/>
+        <text x="562" y="89" fill="var(--fg)">abre bug / fix</text>
+        <rect x="990" y="62" width="104" height="46" rx="7" fill="var(--voce-bg)" stroke="var(--voce)" stroke-width="2"/>
+        <text x="1042" y="81" fill="var(--voce)" font-weight="600">② mescla o PR</text><text x="1042" y="97" fill="var(--voce)" font-size="10.5">só com produção</text>
+        <rect x="1240" y="62" width="112" height="46" rx="7" fill="var(--voce-bg)" stroke="var(--voce)" stroke-width="2"/>
+        <text x="1296" y="81" fill="var(--voce)" font-weight="600">③ mescla rollback</text><text x="1296" y="97" fill="var(--voce)" font-size="10.5">só com produção</text>
+      </g>
+      <!-- nós: orquestrador -->
+      <g font-size="12" text-anchor="middle" fill="var(--fg)">
+        <rect x="150" y="158" width="104" height="38" rx="7" fill="var(--surface)" stroke="var(--orq)"/><text x="202" y="181">triagem</text>
+        <rect x="270" y="158" width="104" height="38" rx="7" fill="var(--surface)" stroke="var(--orq)"/><text x="322" y="181">monta o plano</text>
+        <rect x="390" y="158" width="104" height="38" rx="7" fill="var(--surface)" stroke="var(--orq)"/><text x="442" y="181">cria as tarefas</text>
+        <rect x="510" y="154" width="104" height="46" rx="7" fill="var(--surface)" stroke="var(--orq)"/><text x="562" y="173">despacha</text><text x="562" y="189" font-size="10.5" fill="var(--muted)">até 2 em paralelo</text>
+        <rect x="990" y="154" width="104" height="46" rx="7" fill="var(--surface)" stroke="var(--orq)"/><text x="1042" y="173">abre o PR</text><text x="1042" y="189" font-size="10.5" fill="var(--muted)">sem produção: mescla</text>
+        <rect x="1110" y="154" width="112" height="46" rx="7" fill="var(--surface)" stroke="var(--orq)"/><text x="1166" y="173">conclui a tarefa</text><text x="1166" y="189" font-size="10.5" fill="var(--muted)">libera dependentes</text>
+        <rect x="1240" y="154" width="112" height="46" rx="7" fill="var(--surface)" stroke="var(--risco)"/><text x="1296" y="173">prepara rollback</text><text x="1296" y="189" font-size="10.5" fill="var(--muted)">git revert do PR</text>
+      </g>
+      <text x="562" y="214" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="IBM Plex Mono, monospace">+ varredura a cada 15 min</text>
+      <!-- nós: especialistas -->
+      <g font-size="12" text-anchor="middle" fill="var(--fg)">
+        <rect x="270" y="246" width="104" height="46" rx="7" fill="var(--surface)" stroke="var(--esp)"/><text x="322" y="265">pareceres</text><text x="322" y="281" font-size="10.5" fill="var(--muted)">Arquiteto · UX</text>
+        <rect x="640" y="246" width="112" height="46" rx="7" fill="var(--surface)" stroke="var(--esp)"/><text x="696" y="265">implementa</text><text x="696" y="281" font-size="10.5" fill="var(--muted)">branch · testes · CI</text>
+        <rect x="870" y="246" width="104" height="46" rx="7" fill="var(--surface)" stroke="var(--esp)"/><text x="922" y="265">revisão</text><text x="922" y="281" font-size="10.5" fill="var(--muted)">Arquiteto</text>
+      </g>
+      <!-- nós: QA -->
+      <g font-size="12" text-anchor="middle" fill="var(--fg)">
+        <rect x="755" y="338" width="104" height="46" rx="7" fill="var(--surface)" stroke="var(--qa)"/><text x="807" y="357">ciclo de QA</text><text x="807" y="373" font-size="10.5" fill="var(--muted)">nota 0–10</text>
+        <rect x="1110" y="338" width="112" height="46" rx="7" fill="var(--surface)" stroke="var(--qa)"/><text x="1166" y="357">QA pós-merge</text><text x="1166" y="373" font-size="10.5" fill="var(--muted)">ponta da main</text>
+        <rect x="1240" y="338" width="112" height="46" rx="7" fill="var(--surface)" stroke="var(--risco)"/><text x="1296" y="357">QA do rollback</text>
+      </g>
+
+      <!-- arestas -->
+      <g stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#seta)">
+        <line x1="202" y1="104" x2="202" y2="156"/>
+        <path d="M230 196 L290 244"/>
+        <line x1="322" y1="246" x2="322" y2="198"/>
+        <path d="M374 168 L388 100"/>
+        <line x1="442" y1="108" x2="442" y2="156"/>
+        <line x1="494" y1="177" x2="508" y2="177"/>
+        <line x1="562" y1="104" x2="562" y2="152"/>
+        <path d="M614 186 L650 244"/>
+        <path d="M752 278 L780 336"/>
+        <path d="M859 350 L900 294"/>
+        <path d="M974 262 L1010 198"/>
+        <line x1="1042" y1="158" x2="1042" y2="110"/>
+        <path d="M1094 96 Q1150 120 1160 336"/>
+        <path d="M1060 200 Q1080 300 1108 352" stroke-dasharray="5 4"/>
+        <line x1="1166" y1="338" x2="1166" y2="202"/>
+      </g>
+      <!-- laço de devolução -->
+      <path d="M760 362 Q680 380 680 294" stroke="var(--risco)" stroke-width="1.3" fill="none" marker-end="url(#setaR)"/>
+      <!-- caminho de rollback -->
+      <g stroke="var(--risco)" stroke-width="1.3" fill="none" marker-end="url(#setaR)">
+        <path d="M1222 350 Q1232 300 1250 202"/>
+        <line x1="1296" y1="200" x2="1296" y2="336"/>
+        <path d="M1340 338 Q1362 220 1340 110"/>
+      </g>
+      <!-- rótulos das arestas -->
+      <g font-size="10.5" fill="var(--muted)" font-family="IBM Plex Mono, monospace">
+        <text x="262" y="226">pede parecer</text>
+        <text x="378" y="138">plano</text>
+        <text x="448" y="134">rótulo</text>
+        <text x="568" y="134">triagem</text>
+        <text x="632" y="222">em-andamento</text>
+        <text x="768" y="312">entrega</text>
+        <text x="866" y="330">3 × 10</text>
+        <text x="652" y="392" fill="var(--risco)">nota &lt; 10: volta</text>
+        <text x="982" y="226">ok</text>
+        <text x="1098" y="134">merge</text>
+        <text x="1004" y="316">auto</text>
+        <text x="1172" y="226">3 × 10</text>
+        <text x="1226" y="296" fill="var(--risco)">falha do PR</text>
+        <text x="1302" y="270" fill="var(--risco)">testa</text>
+        <text x="1306" y="128" fill="var(--risco)">PR ROLLBACK</text>
+      </g>
+      </g>
+    </svg>
+    </div>
+    <figcaption>Cada coluna é um fluxo do OpenBot e cada raia é quem age. Os blocos laranja são os únicos em que o time para e espera por você; ② e ③ só existem em projeto que publica em produção. Em projeto sem produção, como o piloto, o Orquestrador mescla sozinho com o CI verde (seta tracejada "auto"). Em vermelho fica o caminho de exceção: a devolução ao especialista quando a nota fica abaixo de 10 e o rollback quando o merge quebra a <code>main</code>. A revisão do Arquiteto só entra quando a tarefa mexe em API, dados, dependências ou módulos. Sem ela, o PR abre direto depois dos três 10.</figcaption>
+    <div class="key">
+      <span><i class="sw" style="border-color:var(--voce);background:var(--voce-bg)"></i>você aprova</span>
+      <span><i class="sw" style="border-color:var(--orq)"></i>Orquestrador</span>
+      <span><i class="sw" style="border-color:var(--esp)"></i>especialista</span>
+      <span><i class="sw" style="border-color:var(--qa)"></i>QA</span>
+      <span><i class="sw" style="border-color:var(--risco)"></i>exceção</span>
+    </div>
+  </figure>
+</section>
+
+<section>
+  <h2>Onde o time espera por você</h2>
+  <p>Todas as aprovações acontecem no GitHub, por rótulo, merge ou comentário. Nenhum fluxo usa o nó de aprovação do OpenBot.</p>
+  <div class="table"><table>
+    <thead><tr><th>Ponto</th><th>Quando</th><th>Como você aprova</th><th>O que acontece depois</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill p-voce">① plano</span></td><td>O fluxo A comentou "Plano vN" na spec</td><td>Adiciona o rótulo <code>plano-aprovado</code>. Para ajustar, comente o que mudar e o plano volta numa versão nova</td><td>O fluxo B cria as tarefas filhas com área, dependências e critérios</td></tr>
+      <tr><td><span class="pill p-voce">② merge do PR</span></td><td>A tarefa teve três 10 seguidos no QA e o PR foi aberto, com <code>estado:pr-aberto</code></td><td>Só em projeto que publica em produção: revisa e mescla (squash; o ruleset exige CI verde). Sem produção, o Orquestrador mescla sozinho</td><td>O fluxo E valida a <code>main</code>. Com três 10, a tarefa é concluída e as dependentes saem da espera</td></tr>
+      <tr><td><span class="pill p-voce">③ merge do rollback</span></td><td>O QA pós-merge reprovou a <code>main</code> por causa do PR</td><td>Só em projeto que publica em produção: revisa e mescla o PR "ROLLBACK:". Sem produção, o Orquestrador mescla sozinho depois do QA do rollback</td><td>O fluxo E valida a <code>main</code> de novo, sem abrir rollback de rollback</td></tr>
+      <tr><td><span class="pill p-voce">④ decisões</span></td><td>A tarefa foi para <code>estado:bloqueado</code>, a prioridade alta foi pedida por quem não é responsável, ou uma troca de stack ou de banco foi proposta</td><td>Responde na issue. Depois de resolver um bloqueio de pós-merge, comente <code>repetir QA pós-merge</code>. Quando o CI falha por rede, clique em "Re-run failed jobs" (o app não tem permissão)</td><td>O fluxo volta do ponto em que parou</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="plan">Merge automático, desde 30/11/2026:</span> nos projetos que não publicam em produção, como o piloto, o PR com três 10 e o rollback aprovado pelo QA entram sozinhos, pelo Orquestrador, com o CI verde. Se o GitHub recusar (conflito, CI), ele pede a sua revisão. Os pontos ② e ③ ficam só para os projetos que publicam, como o <code>hub</code>. A aprovação do plano (①) continua sua em todos os projetos.</p>
+</section>
+
+<section>
+  <h2>Os agentes e o momento de cada um</h2>
+  <div class="table"><table>
+    <thead><tr><th>Agente</th><th>Modelo</th><th>Entra em</th><th>Momento</th><th>O que faz</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill p-orq">Orquestrador</span></td><td>Opus 5.5</td><td>A, B, C, D, E</td><td>Começo e fim de cada fluxo, e a cada 15 min</td><td>Confere o autor e o registro, faz a triagem e pergunta o que falta, monta o plano, cria as tarefas, despacha a fila (até 2 em paralelo, prioridade alta primeiro, rodízio entre projetos), abre o PR e, em projeto sem produção, faz o merge, conclui a tarefa e a spec, prepara o rollback, avisa os responsáveis e faz a varredura de tarefas paradas</td></tr>
+      <tr><td><span class="pill p-esp">Arquiteto</span></td><td>Opus 5.5</td><td>A, C</td><td>Parecer no plano. Revisão antes do PR quando a tarefa mexe em API, dados, dependências ou módulos</td><td>Parecer técnico e ADR, contrato de API, PostgreSQL e estrutura de módulos. Também implementa tarefas da área arquitetura</td></tr>
+      <tr><td><span class="pill p-esp">UX</span></td><td>Sonnet 5.5</td><td>A, C</td><td>Parecer de telas no plano. Primeira tarefa quando há tela nova ou alterada</td><td>Especificação de telas em <code>docs/telas</code>: tokens, medidas, os quatro estados e acessibilidade. É a referência que o QA usa nas capturas</td></tr>
+      <tr><td><span class="pill p-esp">Android · iOS</span></td><td>Sonnet 5.5</td><td>C</td><td>Tarefa da área despachada</td><td>Kotlin Multiplatform com Compose, código comum no shared e capturas com Roborazzi e swift-snapshot-testing</td></tr>
+      <tr><td><span class="pill p-esp">Web</span></td><td>Sonnet 5.5</td><td>C</td><td>Tarefa da área despachada</td><td>Next.js com TypeScript, Vitest e capturas com Playwright</td></tr>
+      <tr><td><span class="pill p-esp">Backend/Dados</span></td><td>Sonnet 5.5</td><td>C</td><td>Tarefa da área despachada</td><td>Ktor, PostgreSQL, migrações e contrato em <code>openapi</code></td></tr>
+      <tr><td><span class="pill p-qa">QA (time)</span></td><td>Sonnet 5.5</td><td>C, E</td><td>Depois de cada entrega, depois de cada merge e no rollback</td><td>Quatro verificações (critérios, capturas, regressivo, CI com cobertura de 90% ou mais) e nota de 0 a 10. Só aprova com <strong>três 10 seguidos</strong> no mesmo commit. Abaixo disso, devolve com o relatório</td></tr>
+    </tbody>
+  </table></div>
+  <p>Os especialistas trabalham só pelo Git, numa branch <code>agente/&lt;n&gt;-…</code>. Ninguém faz push na <code>main</code>. Só o Orquestrador mescla, e só em projeto sem produção; nos demais, o merge é seu.</p>
+</section>
+
+<section>
+  <h2>Os estados de uma tarefa</h2>
+  <div class="states">
+    <span class="st">na-fila</span><span class="arr">→</span><span class="st">em-andamento</span><span class="arr">→</span><span class="st">pr-aberto</span><span class="arr">→</span><span class="st">qa</span><span class="arr">→</span><span class="st" style="border-color:var(--qa);color:var(--qa)">concluido</span>
+  </div>
+  <div class="states">
+    <span class="st side">aguardando-dependencia</span><span class="arr">até as dependências concluírem ·</span>
+    <span class="st side">aguardando-usuario</span><span class="arr">até você responder ·</span>
+    <span class="st side" style="border-color:var(--risco);color:var(--risco)">bloqueado</span><span class="arr">até você decidir</span>
+  </div>
+  <p>O rótulo de estado só muda nessas passagens. Os ciclos de QA ficam como comentários na issue ("Ciclo de QA 2 — 10 seguidos: 2 de 3"), e é assim que o histórico de notas fica registrado.</p>
+</section>
+
+<section>
+  <h2>Na prática: a spec #2 do piloto</h2>
+  <ul>
+    <li><strong>28/11:</strong> o fluxo A fez o plano v1. Você comentou um ajuste, saiu o v2, e você adicionou <code>plano-aprovado</code>. O fluxo B criou a T1 (UX), a T2 (Android e iOS, que depende da T1) e a T3 (web, que depende da T1).</li>
+    <li><strong>29/11, 00:06:</strong> a T1 abriu o PR com nota 10. O QA pós-merge travou duas vezes por causa do CI, e não do código, até que a correção do CI e a repetição levaram a três 10 às 11:34.</li>
+    <li><strong>11:37:</strong> o Despachante liberou a T2 e a T3 juntas ("vaga 1 de 2", "vaga 2 de 2"). A T3 abriu o PR às 11:53 e a T2 às 12:30, ambas com três 10.</li>
+    <li><strong>14:59:</strong> com a última tarefa concluída, o Orquestrador escreveu o resumo final, mencionou você e fechou a spec.</li>
+  </ul>
+  <p>No caminho todo, você fez quatro coisas: abriu a spec, pediu um ajuste, aprovou o plano e mesclou três PRs. Com o merge automático, hoje seriam só as três primeiras.</p>
+</section>
+</div>
+</body>
+</html>

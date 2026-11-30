@@ -44,6 +44,15 @@ confere "PR exige $aprovacoes aprovação(ões) e só squash (publica_em_produca
   "$(gh api "repos/$repo/rulesets/$(gh api "repos/$repo/rulesets" -q '.[] | select(.name=="main exige PR") | .id')" \
      -q '.rules[] | select(.type=="pull_request") | "\(.parameters.required_approving_review_count) \(.parameters.allowed_merge_methods | join(","))"')" \
   "$aprovacoes squash"
+# Restringir atualizações (regra update) só em projeto com produção: sem ela, quem tem escrita
+# mescla PR com CI verde, o que o merge automático do Orquestrador precisa (D14).
+update="$(gh api "repos/$repo/rulesets/$(gh api "repos/$repo/rulesets" -q '.[] | select(.name=="proteger-main") | .id')" \
+  -q '[.rules[] | select(.type=="update")] | length')"
+if [ "$publica" = "false" ]; then
+  confere "proteger-main sem restringir atualizações (merge automático)" "$update" "0"
+else
+  confere "proteger-main restringe atualizações (merge só de quem tem bypass)" "$update" "1"
+fi
 confere "main exige o check 'CI concluído'" \
   "$(gh api "repos/$repo/rulesets/$(gh api "repos/$repo/rulesets" -q '.[] | select(.name=="main exige PR") | .id')" \
      -q '[.rules[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context] | join(",")')" \

@@ -33,7 +33,16 @@ gh api repos/dono/repo/rulesets/$id \
   | gh api -X PUT repos/dono/repo/rulesets/$id --input -
 ```
 
-Projeto que publica em produção fica com 1 aprovação, e o merge é do dono do time.
+Tire também a regra "Restrict updates" (`update`) do ruleset `proteger-main`: com ela, só quem tem bypass (o administrador) atualiza a `main`, e o merge do `Orquestrador` é recusado com "Cannot update this protected ref". Continuam valendo sem apagar e sem push forçado.
+
+```bash
+id=$(gh api repos/dono/repo/rulesets -q '.[] | select(.name=="proteger-main") | .id')
+gh api repos/dono/repo/rulesets/$id \
+  -q '{name, target, enforcement, conditions, bypass_actors, rules: [.rules[] | select(.type!="update")]}' \
+  | gh api -X PUT repos/dono/repo/rulesets/$id --input -
+```
+
+Projeto que publica em produção fica com 1 aprovação e com a regra `update`, e o merge é do dono do time.
 
 Depois exija o CI verde para mesclar: o check `CI concluído` (último job do `ci.yml`, que só passa se nenhum job falhou ou foi cancelado; jobs pulados por caminho não bloqueiam). `15368` é o GitHub Actions.
 

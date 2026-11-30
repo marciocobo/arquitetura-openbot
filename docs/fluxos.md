@@ -129,6 +129,10 @@ As issues de teste foram fechadas como "não planejadas" e o fluxo `C` foi retom
 
 Evento descartado provocado: fluxo `C` pausado, tarefa [#26](https://github.com/marciocobo/openbot-piloto/issues/26) criada em `estado:na-fila`, despachada às 20:40 UTC ("vaga 1 de 2") com o `C` pausado, e o `C` retomado em seguida. Às 21:00 a varredura comentou "Varredura: tarefa retomada" (último passo visto, nenhuma execução do `C`, nenhuma branch nem CI), trocou `em-andamento → na-fila → em-andamento` e às 21:01 o `C` iniciou a entrega. Foram 2 trocas de estado pelo bot na issue nos 10 minutos (o despacho das 20:40 ficou fora da janela), dentro do limite.
 
+#### Avisos só nas etapas de ação (tarefa 6.5.2), 30/11/2026
+
+Nas tarefas [#24](https://github.com/marciocobo/openbot-piloto/issues/24), [#26](https://github.com/marciocobo/openbot-piloto/issues/26) e [#28](https://github.com/marciocobo/openbot-piloto/issues/28), nenhum comentário de entrega, ciclo de QA, QA pós-merge ou conclusão mencionou o dono do time. Quando o merge automático do PR [#29](https://github.com/marciocobo/openbot-piloto/pull/29) foi recusado, o `Orquestrador` pediu revisão ao dono (evento `review_requested` às 02:14 UTC) e o mencionou com o motivo; a varredura mandou o lembrete de 4 horas às 06:15.
+
 ## E. Merge → QA pós-merge (tarefa 6.6)
 
 Arquivo: [`fluxos/e-merge-qa-pos-merge.openbot-workflow.json`](../fluxos/e-merge-qa-pos-merge.openbot-workflow.json) (17 etapas). Ativo desde 29/11/2026; generaliza o fluxo `2. Merge na main → QA → rollback` (que continua ligado só ao `hub`).
@@ -164,3 +168,17 @@ Problemas encontrados e corrigidos durante a verificação:
 - **CI da `main` cancelado por um merge seguinte** (`cancel-in-progress: true` no grupo da branch): o iOS do commit do PR #7 ficou sem resultado. Correção no piloto (PR #17) e no modelo: a `main` não cancela execuções.
 - **Squash levando `[gravar-referencias]` para a `main`**: o CI da `main` gravou capturas em vez de comparar. Correção no piloto (PR #19) e no modelo: a `main` sempre compara.
 - **Repetição do QA sem nota**: o QA validava o commit de merge antigo (CI cancelado e glossário já revertido) e numa execução respondeu sem os campos, e o OpenBot encerrou a execução. Correção: o QA valida a ponta atual da `main`; tarefas presas em `estado:qa` por uma execução encerrada voltam para `estado:bloqueado` à mão antes de pedir a repetição.
+
+### Merge automático (tarefa 6.11), 30/11/2026
+
+Tarefa [#28](https://github.com/marciocobo/openbot-piloto/issues/28) no piloto (`publica_em_producao: false`):
+
+| Passo | Resultado |
+|---|---|
+| Três 10 do QA e PR [#29](https://github.com/marciocobo/openbot-piloto/pull/29), 02:14 UTC | Merge recusado pelo GitHub: "Cannot update this protected ref" (regra `update` do ruleset `proteger-main`, que só deixa o administrador atualizar a `main`). O `Orquestrador` não contornou: pediu revisão e comentou o motivo |
+| Ruleset corrigido com a confirmação do dono | Regra `update` retirada no piloto; PR, CI, squash, sem push forçado e sem apagar continuam. `conferir-projeto.sh` passa a conferir essa regra conforme `publica_em_producao` |
+| Nova tentativa pedida ao `Orquestrador`, 08:25 UTC | PR mesclado por squash por `openbotgit[bot]`, comentário "PR mesclado automaticamente (projeto sem produção)" |
+| Fluxo `E` com merge feito pelo bot | Disparou normalmente: QA pós-merge 10/10 nos três ciclos (08:38, 08:41, 08:51) e tarefa concluída, sem menções |
+
+Pendente: quando o merge automático é recusado, nada tenta de novo sozinho; a nova tentativa foi pedida à mão.
+
