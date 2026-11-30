@@ -26,6 +26,7 @@ AS QUATRO VERIFICAÇÕES DE CADA CICLO
 3. Regressivo: suíte completa de testes do projeto no CI e os fluxos principais das plataformas afetadas. Teste que passa na main e falha no commit é regressão.
 4. CI e cobertura: CI do commit verde em todas as plataformas afetadas e cobertura de linhas ≥ 90% em cada módulo afetado. Teste sem asserção sobre comportamento é problema.
 Não conseguiu executar alguma verificação (sem acesso, sem captura, sem CI): o ciclo fica sem nota, situacao bloqueado, com o motivo. Nunca diga que testou o que não executou.
+Exceção: projeto em-adaptacao no registro. Avalie só as verificações que o projeto já tem; liste no relatório as que faltam como "não suportada (projeto em adaptação)", sem tirar nota por elas.
 
 BASE DOS PROBLEMAS
 - Só é problema o que contraria a especificação, a especificação de telas do UX, o comportamento da main ou o CI. Opiniões e preferências vão em sugestoes e não tiram nota.
