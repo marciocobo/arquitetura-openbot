@@ -22,7 +22,7 @@
   --bg:#11171d; --surface:#18212a; --fg:#e4eaf0; --muted:#97a5b3; --line:#334250;
   --orq:#6cc0dc; --orq-bg:#16333f; --esp:#9aa9ec; --esp-bg:#232a4a; --qa:#77c996; --qa-bg:#173325;
   --voce:#f3a24a; --voce-bg:#3d2a12; --risco:#f08a80; color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
 .wrap{max-width:1080px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
 h1,h2{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
 h1{font-size:2rem}
@@ -60,9 +60,9 @@ ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;max-wi
 
 <div class="wrap">
 <header>
-  <div class="eyebrow">OpenBot · time de agentes · 30/11/2026</div>
+  <div class="eyebrow">OpenBot · time de agentes · 30/11/2026 · v3</div>
   <h1>Fluxo do time de agentes</h1>
-  <p class="lead">Da especificação aberta no GitHub até a tarefa concluída na <code>main</code>: os cinco fluxos do OpenBot, o agente que age em cada momento e os quatro pontos em que o time espera por você.</p>
+  <p class="lead">Da especificação aberta no GitHub até a tarefa concluída na <code>main</code>: os seis fluxos do OpenBot, o agente que age em cada momento e os cinco pontos em que o time espera por você. Antes do primeiro pedido, o projeto entra pelo fluxo F.</p>
 </header>
 
 <section>
@@ -203,6 +203,79 @@ ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;max-wi
 </section>
 
 <section>
+  <h2>Antes de tudo: conectar o projeto (fluxo F)</h2>
+  <p>Um repositório só recebe trabalho depois de entrar no registro. O pedido é uma issue <code>conectar-repo</code> no <code>arquitetura-openbot</code>, e o projeto entra <code>ativo</code> ou <code>em-adaptacao</code> conforme o diagnóstico.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1240 300" role="img" aria-label="Fluxo F: você abre o pedido; Orquestrador e Arquiteto diagnosticam 9 itens; falta sua deixa o pedido esperando você; senão sai o PR de cadastro, que você mescla; com falta de agente o projeto fica em adaptação, com uma spec de adaptação que segue o caminho normal; ao concluir, novo diagnóstico e PR de ativação, que você mescla." font-family="IBM Plex Sans, system-ui, sans-serif" font-size="12">
+      <defs>
+        <marker id="setaF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        <marker id="setaFR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--risco)"/></marker>
+      </defs>
+      <g style="color:var(--fg)">
+      <rect x="8" y="14" width="1224" height="96" rx="8" fill="var(--voce-bg)" opacity=".55"/>
+      <rect x="8" y="118" width="1224" height="96" rx="8" fill="var(--orq-bg)" opacity=".55"/>
+      <g font-family="Instrument Sans, system-ui, sans-serif" font-weight="700" font-size="13">
+        <text x="22" y="58" fill="var(--voce)">Você</text>
+        <text x="22" y="158" fill="var(--orq)">Orquestrador</text>
+      </g>
+      <text x="22" y="174" font-size="10.5" fill="var(--muted)">+ Arquiteto no diagnóstico</text>
+      <g font-size="12" text-anchor="middle" fill="var(--fg)">
+        <rect x="170" y="38" width="120" height="46" rx="7" fill="var(--surface)" stroke="var(--voce)"/><text x="230" y="57">abre o pedido</text><text x="230" y="73" font-size="10.5" fill="var(--muted)">conectar-repo</text>
+        <rect x="170" y="142" width="120" height="46" rx="7" fill="var(--surface)" stroke="var(--orq)"/><text x="230" y="161">diagnóstico</text><text x="230" y="177" font-size="10.5" fill="var(--muted)">9 itens, só leitura</text>
+        <rect x="350" y="38" width="130" height="46" rx="7" fill="var(--surface)" stroke="var(--risco)"/><text x="415" y="57">resolve e comenta</text><text x="415" y="73" font-size="10.5" fill="var(--muted)">acesso · proteção · banco</text>
+        <rect x="350" y="142" width="130" height="46" rx="7" fill="var(--surface)" stroke="var(--orq)"/><text x="415" y="161">PR de cadastro</text><text x="415" y="177" font-size="10.5" fill="var(--muted)">registro.yaml</text>
+        <rect x="540" y="34" width="120" height="54" rx="7" fill="var(--voce-bg)" stroke="var(--voce)" stroke-width="2"/><text x="600" y="57" fill="var(--voce)" font-weight="600">⑤ mescla</text><text x="600" y="73" fill="var(--voce)" font-weight="600">o cadastro</text>
+        <rect x="720" y="142" width="140" height="46" rx="7" fill="var(--surface)" stroke="var(--orq)"/><text x="790" y="161">spec de adaptação</text><text x="790" y="177" font-size="10.5" fill="var(--muted)">uma tarefa por falta</text>
+        <rect x="720" y="34" width="140" height="54" rx="7" fill="var(--voce-bg)" stroke="var(--voce)" stroke-width="2"/><text x="790" y="57" fill="var(--voce)" font-weight="600">① aprova o plano</text><text x="790" y="73" fill="var(--voce)" font-size="10.5">caminho normal A → E</text>
+        <rect x="920" y="142" width="130" height="46" rx="7" fill="var(--surface)" stroke="var(--orq)"/><text x="985" y="161">diagnóstico final</text><text x="985" y="177" font-size="10.5" fill="var(--muted)">+ PR de ativação</text>
+        <rect x="920" y="34" width="130" height="54" rx="7" fill="var(--voce-bg)" stroke="var(--voce)" stroke-width="2"/><text x="985" y="57" fill="var(--voce)" font-weight="600">⑤ mescla</text><text x="985" y="73" fill="var(--voce)" font-weight="600">a ativação</text>
+        <rect x="1100" y="88" width="120" height="54" rx="7" fill="var(--qa-bg)" stroke="var(--qa)" stroke-width="2"/><text x="1160" y="111" fill="var(--qa)" font-weight="600">ativo</text><text x="1160" y="127" font-size="10.5" fill="var(--muted)">specs liberadas</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#setaF)">
+        <line x1="230" y1="84" x2="230" y2="140"/>
+        <line x1="290" y1="165" x2="348" y2="165"/>
+        <path d="M480 158 Q520 140 548 90"/>
+        <path d="M640 88 Q680 140 718 160"/>
+        <line x1="790" y1="140" x2="790" y2="90"/>
+        <path d="M860 70 Q900 110 918 150"/>
+        <line x1="985" y1="140" x2="985" y2="90"/>
+        <path d="M1050 61 Q1080 70 1104 90"/>
+        <path d="M660 50 Q900 0 1110 86" stroke-dasharray="5 4"/>
+      </g>
+      <g stroke="var(--risco)" stroke-width="1.3" fill="none" marker-end="url(#setaFR)">
+        <path d="M262 142 Q300 100 348 72"/>
+        <path d="M350 80 Q300 120 290 150"/>
+      </g>
+      <g font-size="10.5" fill="var(--muted)" font-family="IBM Plex Mono, monospace">
+        <text x="300" y="158">sem falta sua</text>
+        <text x="268" y="112" fill="var(--risco)">falta sua</text>
+        <text x="682" y="132">em-adaptacao</text>
+        <text x="880" y="20">sem falta: entra ativo direto</text>
+        <text x="866" y="128">concluída</text>
+      </g>
+      <g font-size="11" fill="var(--muted)">
+        <text x="22" y="246">Os 9 itens: acesso · proteção da main · stack e plataformas · CI · cobertura ≥ 90% · capturas de tela · banco PostgreSQL · modelos e rótulos · publicação.</text>
+        <text x="22" y="266">Fora do GitHub: o pedido é recusado e fechado. Repositório já cadastrado: fechado com o link do registro.</text>
+        <text x="22" y="286">Depois do cadastro, você inclui o repositório nos gatilhos dos fluxos A a E no OpenBot (passo manual).</text>
+      </g>
+      </g>
+    </svg>
+    </div>
+    <figcaption>O pedido só para em você quando falta algo que só você resolve (dar acesso, proteger a <code>main</code>, trocar o banco) e nos dois merges do registro (⑤). Faltas que os agentes resolvem viram a spec de adaptação, que passa pelo caminho normal e espera o seu ① como qualquer spec.</figcaption>
+  </figure>
+  <div class="table"><table>
+    <thead><tr><th>Pedido num projeto em adaptação</th><th>O que acontece</th></tr></thead>
+    <tbody>
+      <tr><td>Spec comum</td><td>Espera em <code>aguardando-dependencia</code>; na ativação recebe <code>projeto-ativo</code> e o fluxo A a planeja</td></tr>
+      <tr><td>Bug normal ou fix</td><td>Espera em <code>aguardando-dependencia</code>; na ativação volta para a fila</td></tr>
+      <tr><td>Bug com <code>prioridade:alta</code> de um responsável</td><td>Entra na fila; o QA avalia só o que o projeto já tem e lista o resto como "não suportada"</td></tr>
+      <tr><td>Spec de adaptação</td><td>Segue normalmente: é ela que leva o projeto a <code>ativo</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
   <h2>Onde o time espera por você</h2>
   <p>Todas as aprovações acontecem no GitHub, por rótulo, merge ou comentário. Nenhum fluxo usa o nó de aprovação do OpenBot.</p>
   <div class="table"><table>
@@ -212,9 +285,11 @@ ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;max-wi
       <tr><td><span class="pill p-voce">② merge do PR</span></td><td>A tarefa teve três 10 seguidos no QA e o PR foi aberto, com <code>estado:pr-aberto</code></td><td>Só em projeto que publica em produção: revisa e mescla (squash; o ruleset exige CI verde). Sem produção, o Orquestrador mescla sozinho</td><td>O fluxo E valida a <code>main</code>. Com três 10, a tarefa é concluída e as dependentes saem da espera</td></tr>
       <tr><td><span class="pill p-voce">③ merge do rollback</span></td><td>O QA pós-merge reprovou a <code>main</code> por causa do PR</td><td>Só em projeto que publica em produção: revisa e mescla o PR "ROLLBACK:". Sem produção, o Orquestrador mescla sozinho depois do QA do rollback</td><td>O fluxo E valida a <code>main</code> de novo, sem abrir rollback de rollback</td></tr>
       <tr><td><span class="pill p-voce">④ decisões</span></td><td>A tarefa foi para <code>estado:bloqueado</code>, a prioridade alta foi pedida por quem não é responsável, ou uma troca de stack ou de banco foi proposta</td><td>Responde na issue. Depois de resolver um bloqueio de pós-merge, comente <code>repetir QA pós-merge</code>. Quando o CI falha por rede, clique em "Re-run failed jobs" (o app não tem permissão)</td><td>O fluxo volta do ponto em que parou</td></tr>
+      <tr><td><span class="pill p-voce">⑤ registro</span></td><td>O fluxo F abriu o PR de cadastro ou de ativação de um projeto</td><td>Revisa e mescla o PR no <code>arquitetura-openbot</code>; o <code>CODEOWNERS</code> exige você no <code>projetos/registro.yaml</code></td><td>O projeto entra no registro (ativo ou em adaptação) ou passa a ativo, e o que esperava é liberado</td></tr>
     </tbody>
   </table></div>
   <p class="note"><span class="plan">Merge automático, desde 30/11/2026:</span> nos projetos que não publicam em produção, como o piloto, o PR com três 10 e o rollback aprovado pelo QA entram sozinhos, pelo Orquestrador, com o CI verde. Se o GitHub recusar (conflito, CI), ele pede a sua revisão. Os pontos ② e ③ ficam só para os projetos que publicam, como o <code>hub</code>. A aprovação do plano (①) continua sua em todos os projetos.</p>
+  <p class="note"><span class="plan">Fora do fluxo do time:</span> os PRs da construção do próprio sistema (fluxos, instruções, documentação no <code>arquitetura-openbot</code>) são mesclados pelo Claude Code depois de validar, sem a sua aprovação, até a construção terminar (tarefa 8.4 volta a exigir 1 aprovação). Os PRs que mexem no registro continuam com você.</p>
 </section>
 
 <section>
@@ -222,8 +297,8 @@ ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;max-wi
   <div class="table"><table>
     <thead><tr><th>Agente</th><th>Modelo</th><th>Entra em</th><th>Momento</th><th>O que faz</th></tr></thead>
     <tbody>
-      <tr><td><span class="pill p-orq">Orquestrador</span></td><td>Opus 5.5</td><td>A, B, C, D, E</td><td>Começo e fim de cada fluxo, e a cada 15 min</td><td>Confere o autor e o registro, faz a triagem e pergunta o que falta, monta o plano, cria as tarefas, despacha a fila (até 2 em paralelo, prioridade alta primeiro, rodízio entre projetos), abre o PR e, em projeto sem produção, faz o merge, conclui a tarefa e a spec, prepara o rollback, avisa os responsáveis e faz a varredura de tarefas paradas</td></tr>
-      <tr><td><span class="pill p-esp">Arquiteto</span></td><td>Opus 5.5</td><td>A, C</td><td>Parecer no plano. Revisão antes do PR quando a tarefa mexe em API, dados, dependências ou módulos</td><td>Parecer técnico e ADR, contrato de API, PostgreSQL e estrutura de módulos. Também implementa tarefas da área arquitetura</td></tr>
+      <tr><td><span class="pill p-orq">Orquestrador</span></td><td>Opus 5.5</td><td>A a F</td><td>Começo e fim de cada fluxo, e a cada 15 min</td><td>Diagnostica e cadastra projetos novos, confere o autor e o registro, faz a triagem e pergunta o que falta, monta o plano, cria as tarefas, despacha a fila (até 2 em paralelo, prioridade alta primeiro, rodízio entre projetos), abre o PR e, em projeto sem produção, faz o merge, conclui a tarefa e a spec, prepara o rollback, avisa os responsáveis e faz a varredura de tarefas paradas</td></tr>
+      <tr><td><span class="pill p-esp">Arquiteto</span></td><td>Opus 5.5</td><td>A, C, F</td><td>Diagnóstico de projeto novo (stack, cobertura, capturas, banco). Parecer no plano. Revisão antes do PR quando a tarefa mexe em API, dados, dependências ou módulos</td><td>Parecer técnico e ADR, contrato de API, PostgreSQL e estrutura de módulos. Também implementa tarefas da área arquitetura</td></tr>
       <tr><td><span class="pill p-esp">UX</span></td><td>Sonnet 5.5</td><td>A, C</td><td>Parecer de telas no plano. Primeira tarefa quando há tela nova ou alterada</td><td>Especificação de telas em <code>docs/telas</code>: tokens, medidas, os quatro estados e acessibilidade. É a referência que o QA usa nas capturas</td></tr>
       <tr><td><span class="pill p-esp">Android · iOS</span></td><td>Sonnet 5.5</td><td>C</td><td>Tarefa da área despachada</td><td>Kotlin Multiplatform com Compose, código comum no shared e capturas com Roborazzi e swift-snapshot-testing</td></tr>
       <tr><td><span class="pill p-esp">Web</span></td><td>Sonnet 5.5</td><td>C</td><td>Tarefa da área despachada</td><td>Next.js com TypeScript, Vitest e capturas com Playwright</td></tr>
