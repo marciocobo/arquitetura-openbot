@@ -240,3 +240,26 @@ No `openbot-conexao-adaptar` (em adaptação), incluído nos gatilhos dos fluxos
 
 Fica para a 6.10: a liberação pela ativação (`projeto-ativo` e volta à fila), que depende de terminar a adaptação.
 
+## Proteção da `main` conforme a publicação (tarefa 6.9.2)
+
+| Projeto | Ruleset `main exige PR` | Ruleset `proteger-main` | Quem mescla |
+|---|---|---|---|
+| Publica em produção | PR, 1 aprovação, CI `CI concluído`, só squash | sem apagar, sem push forçado e regra `update` (só quem tem exceção atualiza) | o dono do time |
+| Sem produção | PR, 0 aprovações, CI `CI concluído`, só squash | sem apagar e sem push forçado, sem a regra `update` | o `Orquestrador` (merge automático, 6.11) ou um responsável |
+
+Nos dois, nenhuma exceção para a `dev-agentes` nem para o app; solicitantes têm *triage* (abrem e comentam, sem merge) e responsáveis têm escrita ou mais.
+
+- `scripts/conferir-projeto.sh` confere tudo isso. Rodando com o token do administrador, ele vê a lista de exceções e a permissão de cada solicitante e responsável do registro.
+- O diagnóstico do fluxo `F` confere as regras pela API, usando `current_user_can_bypass`, porque a lista de exceções só o administrador vê. Ele exige a regra `update` só quando o projeto publica, e avisa quando o app tem acesso a um repositório que não está no registro.
+
+### Verificação, 30/11/2026
+
+| Caso | Resultado |
+|---|---|
+| App tenta mesclar PR com CI vermelho ([piloto#30](https://github.com/marciocobo/openbot-piloto/pull/30)) | Recusado: `405 Repository rule violations found — Required status check "CI concluído" is failing` |
+| App tenta push direto na `main` do piloto | Recusado: `GH013 … Changes must be made through a pull request. Required status check "CI concluído" is expected`; a `main` não mudou |
+| App mescla PR com CI verde | Já verificado na 6.11 (piloto#29, mesclado por `openbotgit[bot]`) |
+| Responsável mescla | O dono mesclou piloto#25 e #27 e os PRs de cadastro #22, #23 e #28 |
+| Solicitante não mescla | Pela regra do GitHub: *triage* não tem merge; `conferir-projeto.sh` exige *triage* para cada solicitante. O teste com uma conta real fica para a 7.3.1 |
+| Diagnóstico do fluxo `F` | Pedido [#18](https://github.com/marciocobo/arquitetura-openbot/issues/18), depois que o `openbot-teste-gatilhos` ficou público e recebeu os rulesets: proteção `ok (projeto sem produção)`, pergunta ao dono sobre a publicação e aviso de repositório liberado no app fora do registro. Com as respostas do dono, cadastro em `em-adaptacao` (PR #28) e spec de adaptação aberta |
+

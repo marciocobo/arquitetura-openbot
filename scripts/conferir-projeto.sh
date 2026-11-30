@@ -80,6 +80,27 @@ confere "dev-agentes colaboradora com escrita, sem administração" \
   "$(gh api "repos/$repo/collaborators/dev-agentes/permission" -q '"\(.user.permissions.push) \(.user.permissions.admin)"' 2>/dev/null)" \
   "true false"
 
+# Pessoas do registro (D14, 6.9.2): solicitantes com triage (abrem e comentam, sem merge);
+# responsáveis com escrita ou mais (fazem merge). O dono do time é o administrador.
+pessoas="$(python3 -I -c '
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("reg", sys.argv[1]); reg = importlib.util.module_from_spec(spec); sys.modules["reg"] = reg; spec.loader.exec_module(reg)
+dados = reg.ler_registro(open(sys.argv[2], encoding="utf-8").read())
+p = [p for p in (dados.get("projetos") or []) if p.get("repositorio") == sys.argv[3]]
+if p:
+    for c in p[0].get("solicitantes") or []: print("solicitante", c)
+    for c in p[0].get("responsaveis") or []: print("responsavel", c)
+' "$raiz/scripts/validar-registro.py" "$raiz/projetos/registro.yaml" "$repo")"
+while read -r papel conta; do
+  [ -n "$conta" ] || continue
+  perm="$(gh api "repos/$repo/collaborators/$conta/permission" -q '.role_name' 2>/dev/null || echo sem-acesso)"
+  if [ "$papel" = solicitante ]; then
+    confere "solicitante $conta com triage (sem merge)" "$perm" "triage"
+  else
+    case "$perm" in write|maintain|admin) ok "responsável $conta pode fazer merge ($perm)" ;; *) erro "responsável $conta sem permissão de merge (obtido: $perm)" ;; esac
+  fi
+done <<< "$pessoas"
+
 echo
 echo "Manual (a API não mostra com o token do gh): o repositório está na instalação do app OpenBotGit."
 if [ "$falhas" -eq 0 ]; then echo "Tudo certo."; else echo "$falhas falha(s)."; exit 1; fi
