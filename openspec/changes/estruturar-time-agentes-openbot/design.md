@@ -113,7 +113,7 @@ Os agentes usam o GitHub pelo servidor MCP que o OpenBot fornece (comentar, rót
 
 ### D9. Formato da especificação e dos rótulos
 - Modelo de issue `spec.yml`: objetivo, usuários, plataformas, critérios de aceite, fora de escopo, referências. Modelos `bug.yml` e `fix.yml`.
-- Rótulos: `spec`, `plano-aprovado`, `bug`, `fix`, `feature`, `area:{ux,android,ios,web,backend,arquitetura}`, `conectar-repo`, `estado:{triagem,aguardando-usuario,aguardando-aprovacao,na-fila,aguardando-dependencia,em-andamento,qa,pr-aberto,bloqueado,concluido}`, `prioridade:{alta,normal}`.
+- Rótulos: `spec`, `plano-aprovado`, `bug`, `fix`, `feature`, `area:{ux,android,ios,web,backend,arquitetura}`, `conectar-repo`, `adaptacao` (spec de adaptação; neste repositório, `adaptacao-concluida` no pedido), `estado:{triagem,aguardando-usuario,aguardando-aprovacao,na-fila,aguardando-dependencia,em-andamento,qa,pr-aberto,bloqueado,concluido}`, `prioridade:{alta,normal}`.
 - Dependências: lista `Depende de: #12, #13` no corpo da issue filha (lida pelo `Despachante`).
 
 ### D10. Organização deste repositório
@@ -140,7 +140,7 @@ Fluxo `F. Conectar repositório`, disparado por issue `conectar-repo` **neste** 
 | Item | Como verificar |
 |---|---|
 | Acesso | clone e push numa branch `agente/diagnostico` apagada em seguida |
-| Proteção da `main` | tentativa de push direto recusada, regra de PR obrigatório |
+| Proteção da `main` | regras da `main` lidas pela API (`rules/branches/main`): PR obrigatório, sem push forçado, sem exceção para os agentes; nunca um push de teste na `main` |
 | Stack e plataformas | arquivos do projeto (`build.gradle.kts`, `Package.swift`, `package.json`, `pyproject.toml`...) |
 | CI | workflows presentes e última execução da `main` verde |
 | Cobertura unitária | relatório do CI ou execução local dos testes no clone; percentual por módulo |
@@ -149,8 +149,8 @@ Fluxo `F. Conectar repositório`, disparado por issue `conectar-repo` **neste** 
 | Modelos e rótulos | `.github/ISSUE_TEMPLATE` e rótulos de D9 |
 | Publicação | workflows disparados por push na `main` que fazem deploy |
 2. **Cadastro**: PR neste repositório adicionando o item ao `registro.yaml` com `situacao: em-adaptacao` (ou `ativo`, se nada faltar). O merge é do usuário.
-3. **Adaptação**: o `Orquestrador` abre no repositório do projeto uma issue `spec` de adaptação com uma tarefa por `falta` (aplicar rótulos e modelos, criar CI do padrão, capturas de referência, subir cobertura por módulo, proteger publicação). Ela segue o fluxo normal: plano aprovado, fila, QA com nota 10.
-4. **Ativação**: ao fim da adaptação, novo diagnóstico; sem `falta`, PR mudando `situacao` para `ativo`.
+3. **Adaptação**: o `Orquestrador` abre no repositório do projeto uma issue `spec` (rótulo `adaptacao`) de adaptação, já com o Plano v1 comentado, com uma tarefa por `falta` (aplicar rótulos e modelos, criar CI do padrão, capturas de referência, subir cobertura por módulo, proteger publicação). Ela segue o fluxo normal: plano aprovado, fila, QA com nota 10.
+4. **Ativação**: ao concluir a spec de adaptação, o fluxo `E` põe `adaptacao-concluida` no pedido, que dispara o novo diagnóstico; sem `falta`, PR mudando `situacao` para `ativo`.
 - Itens que só o usuário resolve (proteger a `main`, conceder acesso, trocar o banco) não viram tarefa de agente: o pedido fica em `estado:aguardando-usuario` com a instrução.
 - *Por quê*: qualquer repositório pode entrar, mas só recebe trabalho normal quando o QA consegue dar nota 10 (CI, cobertura, capturas).
 - *Alternativa*: cadastro manual editando o `registro.yaml` (continua possível, mas o diagnóstico roda do mesmo jeito na primeira spec do projeto).

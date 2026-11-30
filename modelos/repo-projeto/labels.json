@@ -62,6 +62,11 @@
       "description": "Pedido de conexão de repositório ao time"
     },
     {
+      "name": "adaptacao",
+      "color": "5319e7",
+      "description": "Spec de adaptação do projeto ao padrão do time"
+    },
+    {
       "name": "estado:triagem",
       "color": "bfdadc",
       "description": "Orquestrador conferindo o pedido"
