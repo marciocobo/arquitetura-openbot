@@ -62,15 +62,19 @@ O sistema SHALL considerar `prioridade:alta` somente quando definida por um resp
 - **THEN** o bug passa à frente das tarefas normais na fila
 
 ### Requirement: Avisos para cada pessoa
-O sistema SHALL avisar cada pessoa por menção no GitHub, na própria issue ou no PR: o autor do pedido nas mudanças de estado do seu pedido, e os responsáveis quando houver plano esperando aprovação, PR esperando merge, tarefa bloqueada ou prioridade a confirmar. O Telegram SHALL continuar recebendo apenas os avisos destinados ao dono do time.
+O sistema SHALL avisar cada pessoa no GitHub só nas etapas em que ela precisa agir: os responsáveis por menção quando houver plano para aprovar, bloqueio, pergunta, prioridade a confirmar, CI para reexecutar ou decisão após rollback, e por pedido de revisão no PR esperando merge; o autor do pedido que não é responsável, por menção nas mudanças de estado do seu pedido. Os demais comentários do time MUST NOT mencionar os responsáveis. O Telegram SHALL continuar com os avisos do dono do time.
 
 #### Scenario: PR pronto para merge
 - **WHEN** uma tarefa do `app-entregas` chega a `estado:pr-aberto`
-- **THEN** o PR menciona Ana, responsável, e a issue de origem menciona a pessoa que pediu
+- **THEN** o PR pede revisão a Ana, responsável, e a issue de origem menciona a pessoa que pediu, que não é responsável
+
+#### Scenario: Ciclo de QA sem menção
+- **WHEN** o `QA` comenta um ciclo com nota 9 numa tarefa pedida por Ana, responsável
+- **THEN** o comentário não menciona Ana e não gera e-mail para ela
 
 #### Scenario: Aviso do dono do time
 - **WHEN** um PR do `hub`, que publica em produção, fica esperando merge
-- **THEN** o dono do time recebe o aviso no Telegram e por menção no PR
+- **THEN** o dono do time recebe o aviso no Telegram e o pedido de revisão no PR
 
 ### Requirement: Mudança de papéis
 Responsáveis e solicitantes SHALL ser alterados somente por PR no registro de projetos, mesclado pelo dono do time, e as novas permissões SHALL valer para eventos recebidos depois do merge.

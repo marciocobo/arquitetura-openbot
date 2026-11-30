@@ -6,7 +6,7 @@ Tarefa 3.7. Os oito agentes foram criados em 28/11/2026 no OpenBot 0.79.0 pela i
 
 | Agente no OpenBot | Arquivo | Modelo | Esforço | Instruções (caracteres) |
 |---|---|---|---|---|
-| `Agent-Orquestrador` | [`orquestrador.md`](../agentes/orquestrador.md) | Claude Opus 5.5 | Alto | 11.394 |
+| `Agent-Orquestrador` | [`orquestrador.md`](../agentes/orquestrador.md) | Claude Opus 5.5 | Alto | 11.938 |
 | `Agent-Arquiteto` | [`arquiteto.md`](../agentes/arquiteto.md) | Claude Opus 5.5 | Alto | 7.681 |
 | `Agent-UX` | [`ux.md`](../agentes/ux.md) | Claude Sonnet 5.5 | Alto | 6.195 |
 | `Agent-Android` | [`android.md`](../agentes/android.md) | Claude Sonnet 5.5 | Alto | 6.455 |

@@ -58,7 +58,11 @@ O sistema SHALL manter o estado de cada especificação e tarefa em rótulos `es
 - **THEN** a especificação é marcada `estado:concluido`, recebe um resumo final e é fechada
 
 ### Requirement: Avisos sobre a especificação
-O sistema SHALL avisar o solicitante e os responsáveis por menção no GitHub, e o dono do time no Telegram, quando houver plano esperando aprovação, PR esperando merge, tarefa bloqueada ou especificação concluída, sem iniciar trabalho a partir de mensagens do Telegram.
+O sistema SHALL avisar o solicitante e os responsáveis no GitHub, e o dono do time no Telegram, quando houver plano esperando aprovação, PR esperando merge, tarefa bloqueada ou especificação concluída, sem iniciar trabalho a partir de mensagens do Telegram. No GitHub, a menção e o pedido de revisão seguem a regra de avisos só nas etapas de ação da spec `pessoas-permissoes`: a especificação concluída recebe o resumo final sem menção aos responsáveis.
+
+#### Scenario: Especificação concluída
+- **WHEN** a última tarefa de uma especificação pedida por um responsável é concluída
+- **THEN** o resumo final é comentado na especificação com os nomes sem `@`, e ela é fechada sem gerar menção
 
 #### Scenario: Tarefa bloqueada
 - **WHEN** uma tarefa entra em `estado:bloqueado`
