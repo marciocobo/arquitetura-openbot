@@ -56,6 +56,20 @@ projetos:
       backend: gradle --no-daemon :server:test :server:integrationTest :server:koverVerify
     publica_em_producao: false
     situacao: ativo
+
+  # Pedido marciocobo/arquitetura-openbot#21 (diagnóstico inicial): faltam modelos e rótulos,
+  # CI, cobertura e capturas de tela; entra em adaptação. O pedido não soube dizer se publica
+  # e nada foi detectado: na dúvida, publica_em_producao true.
+  - id: openbot-conexao-adaptar
+    repositorio: marciocobo/openbot-conexao-adaptar
+    plataformas: [web]
+    stack: null
+    adr: null
+    banco: null
+    verificacao:
+      web: npm run test:cobertura
+    publica_em_producao: true
+    situacao: em-adaptacao
     responsaveis: [marciocobo]
     solicitantes: []
 
