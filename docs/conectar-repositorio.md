@@ -85,10 +85,24 @@ As tarefas da adaptação seguem os fluxos `B`, `C` e `E` como qualquer outra. A
 | Diagnóstico com os 9 itens | 2 a 4 minutos |
 | Refazer o diagnóstico depois do seu comentário | 2 a 4 minutos |
 | Spec de adaptação depois do merge do cadastro | 1 a 3 minutos |
-| Adaptação e ativação | ver a verificação abaixo |
+| Adaptação com 4 tarefas, da aprovação do Plano à spec concluída | cerca de 7 horas (de 1h15 a 3h20 por tarefa; os 6 ciclos de QA são a maior parte) |
+| Diagnóstico final e PR de ativação | 4 minutos |
+| Liberar specs e bugs em espera depois do merge da ativação | 1 minuto |
 
 O tempo que conta de verdade é o seu: os merges, os gatilhos e a aprovação do Plano.
 
-## Verificação
+## Verificação, 30/11 e 01/12/2026
 
-Pendente: conexão real do `openbot-conexao-adaptar` seguindo este documento.
+Conexão real do `openbot-conexao-adaptar` (Next.js sem CI, com uma função testada), pedido [#21](https://github.com/marciocobo/arquitetura-openbot/issues/21), seguindo este documento:
+
+| Passo | Resultado |
+|---|---|
+| Diagnóstico inicial | Faltas de agente: modelos e rótulos, CI, cobertura e capturas. Cadastro `em-adaptacao` (PR #23, mesclado pelo dono) |
+| Publicação | O pedido dizia "Não sei" e o cadastro entrou com `true`; o dono o trocou para `false` (PR #33), porque nada publica a partir da `main` |
+| Gatilhos | Repositório incluído à mão nos fluxos `A` a `E`, pela lista da seção 4 |
+| Aprovar o Plano | **Falhou:** o rótulo `plano-aprovado` não existia no repositório; ele só seria criado pela tarefa de rótulos do próprio Plano. Os rótulos do modelo foram criados à mão, e o fluxo `F` passou a criá-los antes de abrir a spec (PR #34) |
+| Adaptação | Fluxo `B` criou [#8 a #11](https://github.com/marciocobo/openbot-conexao-adaptar/issues?q=is%3Aissue+8..11); T2 e T4 rodaram em paralelo. Os 4 PRs (#12 a #15) foram mesclados pelo app, cada um com 3 notas 10 antes do PR e 3 depois do merge. Spec [#1](https://github.com/marciocobo/openbot-conexao-adaptar/issues/1) concluída às 03:09 UTC, sem ação do dono |
+| Diagnóstico final | Em 4 minutos: 8 itens `ok` (cobertura de 100%, 4 capturas de referência) e banco `não se aplica`; PR de ativação #35 |
+| Ativação | Merge do dono às 12:34 UTC. Às 12:35, pedido fechado; spec [#2](https://github.com/marciocobo/openbot-conexao-adaptar/issues/2) com `projeto-ativo`, triada pelo fluxo `A`; bug [#3](https://github.com/marciocobo/openbot-conexao-adaptar/issues/3) de volta à fila e despachado às 12:36 |
+
+O dono agiu 5 vezes: mesclou o cadastro, a troca da publicação e a ativação, incluiu os gatilhos e aprovou o Plano.

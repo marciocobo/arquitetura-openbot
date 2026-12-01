@@ -62,7 +62,7 @@
 - [x] 6.11 Merge automático em projetos sem produção (D14): `Orquestrador` mescla por squash o PR de tarefa com três 10 e o PR de rollback aprovado, com o CI verde; ruleset do piloto com 0 aprovações (PR, CI e squash mantidos); `conferir-projeto.sh` e `docs/novo-projeto.md` conforme `publica_em_producao`; instruções do `Orquestrador` e do `QA` e fluxos `C` e `E` no OpenBot; verificar no piloto com uma tarefa mesclada sozinha e o QA pós-merge disparado
 - [x] 6.9.3 Implementar no `Despachante` o rodízio entre projetos e o limite de metade das vagas por projeto quando houver disputa; verificar com tarefas de dois projetos na fila que a vaga livre vai para o projeto sem vaga
 - [x] 6.9 Ajustar os fluxos `A` e `D` para respeitar a situação do projeto: `spec` em projeto `em-adaptacao` espera em `estado:aguardando-dependencia` e `bug` `prioridade:alta` entra na fila; verificar com uma spec e um bug abertos num projeto em adaptação
-- [ ] 6.10 Escrever `docs/conectar-repositorio.md` (como pedir, o que o diagnóstico verifica, o que só o usuário resolve, quanto tempo leva) e verificar seguindo o documento numa conexão real do piloto
+- [x] 6.10 Escrever `docs/conectar-repositorio.md` (como pedir, o que o diagnóstico verifica, o que só o usuário resolve, quanto tempo leva) e verificar seguindo o documento numa conexão real do piloto
 
 ## 7. Testes de ponta a ponta no piloto
 
