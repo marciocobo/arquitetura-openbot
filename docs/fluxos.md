@@ -89,9 +89,12 @@ estado:em-andamento → Preparar (Orquestrador) → roteador por área (6 condi�
 |---|---|---|
 | Nota 10 no primeiro ciclo | [#4](https://github.com/marciocobo/openbot-piloto/issues/4) (UX, só documentação) | Entrega em `agente/4-especificar-linha-total`, CI verde, **Ciclo de QA 1: 10/10** com os 7 critérios e evidência; [PR #7](https://github.com/marciocobo/openbot-piloto/pull/7) com `Closes #4`, nota, histórico, CI e pendências; `estado:pr-aberto`; resumo da spec #2 atualizado |
 | Nota 10 no primeiro ciclo | [#8](https://github.com/marciocobo/openbot-piloto/issues/8) (`fix` de web avulso) | Correção, regravação da captura `itens-erro` pelo CI (`[gravar-referencias]`) e versionamento só dela; **Ciclo de QA 1: 10/10**; [PR #9](https://github.com/marciocobo/openbot-piloto/pull/9) |
-| Nota menor, correção e 10 | — | **Pendente**: decisão do dono do time de verificar na tarefa #5 (shared + capturas Android e iOS), depois do `Despachante` e do QA pós-merge |
+| Nota menor, correção e 10 | [piloto#31](https://github.com/marciocobo/openbot-piloto/issues/31) (UX, link no README), 30/11/2026 | **Ciclo 1: 9/10** ("10 seguidos: 0 de 3"), por um problema de texto na frase do critério 1; o UX corrigiu em 1 minuto (`fc421fc`); **ciclos 2 a 4: 10/10** no mesmo commit, contagem 1, 2 e 3 de 3; PR #33 mesclado automaticamente e QA pós-merge 3 × 10 |
+| 10 no primeiro ciclo, com a regra dos três 10 | [adaptar#8](https://github.com/marciocobo/openbot-conexao-adaptar/issues/8) (Arquiteto, CI), 30/11/2026 | Ciclos 1 a 3: 10/10 no mesmo commit; PR #12 |
 
-Iniciei as tarefas à mão (troca de `estado:na-fila` por `estado:em-andamento` pelo dono do time), porque o `Despachante` ainda não existe.
+Nos dois primeiros casos, iniciei as tarefas à mão (troca de `estado:na-fila` por `estado:em-andamento`), porque o `Despachante` ainda não existia; os dois últimos vieram do `Despachante`.
+
+O bloqueio depois de três ciclos sem a nota subir não apareceu em nenhuma tarefa real até aqui.
 
 ## D. Despachante (tarefa 6.5)
 
