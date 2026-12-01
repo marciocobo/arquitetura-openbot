@@ -51,7 +51,7 @@ projetos:
     verificacao:
       web: npm run test:cobertura
     publica_em_producao: false
-    situacao: em-adaptacao
+    situacao: ativo
     responsaveis: [marciocobo]
     solicitantes: []
 
